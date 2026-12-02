@@ -83,6 +83,7 @@ button{font:inherit;color:inherit}
 .sm{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
 .sm.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .sm:focus-visible,.cta:focus-visible,.chip:focus-visible,.tcard:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.demo{border:1.5px dashed var(--line);border-radius:14px;padding:8px 10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}.demo .row{margin-top:6px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .scrim{position:absolute;inset:0;background:rgba(5,15,20,.45);z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -148,7 +149,7 @@ td code{font:700 12px ui-monospace,Menlo,monospace}
 <body class="solo">
 <header class="hero">
 <h1>Accessible Tutoring Platform, running on our v5 model</h1>
-<p>Switch between student Wang and tutor Tom. Every tap fires a MERODE event; the panel on the right shows the Booking life cycle and what the model accepts or refuses.</p>
+<p>One account, two modes: Wang learns Statistics from Tom and teaches Algebra to other students. Every tap fires a MERODE event; the panel shows the Booking life cycle and what the model accepts or refuses.</p>
 </header>
 <main class="wrap">
 <section class="phone" aria-label="App prototype">
@@ -164,7 +165,7 @@ td code{font:700 12px ui-monospace,Menlo,monospace}
 </section>
 <section class="panel" aria-label="Model trace">
 <h2>What the model does underneath</h2>
-<p>Sample data: student Wang, tutors Tom and Sara, subjects Statistics and Algebra.</p>
+<p>Wang is one account: a STUDENT and a TUTOR record in the model.</p>
 <div class="next" id="next"></div>
 <div class="box">
 <h4>Booking life cycle <span id="bkname"></span></h4>
@@ -179,22 +180,29 @@ td code{font:700 12px ui-monospace,Menlo,monospace}
 </main>
 <script>
 {
+const ME='wang';
 const goal={subject:'Statistics',text:'Pass the Statistics exam in January',budget:30};
-const tutors={tom:{name:'Tom Peeters',short:'Tom',col:'#1d8db0',ini:'TP',bio:'Master student in statistics. Diagnosed with dyslexia in secondary school, so I explain with worked steps, pauses and a written summary.'},sara:{name:'Sara Janssens',short:'Sara',col:'#c2185b',ini:'SJ',bio:'Teaching assistant in mathematics. Calm pace, visual explanations, every visual described aloud.'}};
+const people={
+ wang:{name:'Wang',full:'Wang',col:'#6a4c93',ini:'WA',bio:'Bachelor student with dyslexia. Strong in algebra, so I teach it the way I would have liked to learn it: slow steps and a written summary.'},
+ tom:{name:'Tom',full:'Tom Peeters',col:'#1d8db0',ini:'TP',bio:'Master student in statistics. Diagnosed with dyslexia in secondary school, so I explain with worked steps, pauses and a written summary.'},
+ sara:{name:'Sara',full:'Sara Janssens',col:'#c2185b',ini:'SJ',bio:'Teaching assistant in mathematics. Calm pace, visual explanations, every visual described aloud.'},
+ lucas:{name:'Lucas',full:'Lucas Maes',col:'#d9731a',ini:'LM'}};
 const offerings=[
  {id:'o1',t:'tom',subject:'Statistics',rate:30,title:'Statistics for first-year students',dur:'4:12',support:['Extra time','Written summary','Captions'],lived:true},
  {id:'o2',t:'tom',subject:'Algebra',rate:30,title:'Algebra, step by step',dur:'3:40',support:['Extra time','Captions'],lived:true},
- {id:'o3',t:'sara',subject:'Statistics',rate:35,title:'Statistics with visual explanations',dur:'4:55',support:['Visuals described','Captions'],lived:false}];
+ {id:'o3',t:'sara',subject:'Statistics',rate:35,title:'Statistics with visual explanations',dur:'4:55',support:['Visuals described','Captions'],lived:false},
+ {id:'o4',t:'wang',subject:'Algebra',rate:25,title:'Algebra, explained slowly',dur:'3:05',support:['Extra time','Written summary','Captions'],lived:true}];
 const days=[{k:'d1',w:'Thu',n:11},{k:'d2',w:'Fri',n:12},{k:'d3',w:'Mon',n:15}];
-const slots=[{id:'s1',o:'o1',d:'d1',h:'14:00'},{id:'s2',o:'o1',d:'d2',h:'10:00'},{id:'s3',o:'o1',d:'d3',h:'16:00'},{id:'s4',o:'o2',d:'d1',h:'16:00'},{id:'s5',o:'o2',d:'d2',h:'13:00'},{id:'s6',o:'o3',d:'d1',h:'09:00'},{id:'s7',o:'o3',d:'d3',h:'11:00'}];
-const scen=[['wrong','Statistics goal, Algebra slot: refused by the subject constraint'],['right','Statistics goal, Statistics slot: booking requested'],['early','Payment before the tutor accepts: refused'],['paid','Tutor accepts, student pays: still accepted'],['fb','Lesson completed, feedback given']];
-const fresh=()=>({role:'stu',tab:'disc',stack:[],filter:'All',bookings:[],sel:null,log:[],done:{},n:0,sheet:null});
+const slots=[{id:'s1',o:'o1',d:'d1',h:'14:00'},{id:'s2',o:'o1',d:'d2',h:'10:00'},{id:'s3',o:'o1',d:'d3',h:'16:00'},{id:'s4',o:'o2',d:'d1',h:'16:00'},{id:'s5',o:'o2',d:'d2',h:'13:00'},{id:'s6',o:'o3',d:'d1',h:'09:00'},{id:'s7',o:'o3',d:'d3',h:'11:00'},{id:'s8',o:'o4',d:'d2',h:'16:00'},{id:'s9',o:'o4',d:'d3',h:'09:00'}];
+const scen=[['wrong','Learn: Statistics goal, Algebra offering refused by the subject constraint'],['right','Learn: Tom’s Statistics offering booked, request open'],['early','Paying before Tom accepts: refused'],['paid','Tom accepts, Wang pays: the booking stays accepted'],['fb','Lesson completed, Wang leaves feedback'],['teach','Teach: Wang accepts Lucas’s Algebra request']];
+const clock=()=>new Date().toTimeString().slice(0,8);
+const fresh=()=>({mode:'learn',tab:'disc',stack:[],filter:'All',bookings:[{id:'b1',name:'Booking 1',slot:'s8',student:'lucas',state:'requested',pay:null,fb:null,note:'Captions on and a slower pace, please'}],sel:null,log:[{t:clock(),ev:'EVcrBOOKING',obj:'Booking 1',ok:true,why:'Lucas requests Wang’s Algebra lesson'}],done:{},n:1,sheet:null});
 let S=fresh(),anim=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const O=id=>offerings.find(o=>o.id===id),SL=id=>slots.find(s=>s.id===id),B=id=>S.bookings.find(b=>b.id===id),D=k=>days.find(d=>d.k===k);
+const tutorOf=b=>O(SL(b.slot).o).t;
 const when=s=>{const d=D(s.d);return d.w+' '+d.n+' Dec · '+s.h};
-const clock=()=>new Date().toTimeString().slice(0,8);
 const closed=['completed','noShow','cancelled','declined'];
 function log(ev,obj,ok,why){S.log.unshift({t:clock(),ev,obj,ok,why})}
 function check(ev,b,why,apply,okMsg){
@@ -204,9 +212,10 @@ function request(slotId,note){
  const sl=SL(slotId),o=O(sl.o),name='Booking '+(S.n+1);
  const why=o.subject!==goal.subject?'Multiple propagation constraint violated. Your LearningGoal leads to Subject '+goal.subject+', this TutorOffering leads to Subject '+o.subject+'. Both paths must reach the same Subject.':'';
  if(why)S.done.wrong=true;
- check('EVcrBOOKING',{name},why,()=>{S.n++;S.bookings.push({id:'b'+S.n,name,slot:slotId,state:'requested',pay:null,fb:null,note});S.sel='b'+S.n;S.done.right=true;S.tab='less';S.stack=[]},'Lesson requested. '+tutors[o.t].short+' will accept or decline it.')}
+ check('EVcrBOOKING',{name},why,()=>{S.n++;S.bookings.push({id:'b'+S.n,name,slot:slotId,student:ME,state:'requested',pay:null,fb:null,note});S.sel='b'+S.n;S.done.right=true;S.tab='less';S.stack=[]},'Lesson requested. '+people[o.t].name+' will accept or decline it.')}
+const mine=b=>tutorOf(b)===ME;
 const A={
- accept:b=>check('EVacceptBOOKING',b,b.state!=='requested'?'accept is only possible while the booking is requested (now '+b.state+').':'',()=>{b.state='accepted'},'You accepted the lesson with Wang.'),
+ accept:b=>check('EVacceptBOOKING',b,b.state!=='requested'?'accept is only possible while the booking is requested (now '+b.state+').':'',()=>{b.state='accepted';if(mine(b))S.done.teach=true},mine(b)?'You accepted '+people[b.student].name+'’s lesson.':people[tutorOf(b)].name+' accepted your request. You can pay now.'),
  decline:b=>check('EVdeclineBOOKING',b,b.state!=='requested'?'decline is only possible while the booking is requested.':'',()=>{b.state='declined'},'Request declined.'),
  cancel:b=>check('EVcancelBOOKING',b,!['requested','accepted'].includes(b.state)?'cancel is only possible while requested or accepted (now '+b.state+').':'',()=>{b.state='cancelled'},'Lesson cancelled. Refunds for eligible cancellations are planned for Release 2.'),
  complete:b=>check('EVcompleteBOOKING',b,b.state!=='accepted'?'complete is only possible while accepted (now '+b.state+').':'',()=>{b.state='completed'},'Lesson marked as completed.'),
@@ -217,73 +226,82 @@ const A={
  endfb:b=>check('EVendFEEDBACK',b,b.fb!=='active'?'There is no active feedback.':'',()=>{b.fb='ended'},'Feedback removed.'),
  end:b=>check('EVendBOOKING',b,!closed.includes(b.state)?'A booking can only end from a closed state.':b.pay==='active'?'Existence dependency: its Payment has not ended yet.':b.fb==='active'?'Existence dependency: its Feedback has not ended yet.':'',()=>{b.state='ended'},'Booking archived.')};
 const ic={disc:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',less:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',req:'<path d="M4 6h16v10H8l-4 4z"/>',sched:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/>',offer:'<path d="M5 4h14v16l-7-4-7 4z"/>'};
-const tabs={stu:[['disc','Discover'],['less','Lessons'],['me','Profile']],tut:[['req','Requests'],['sched','Schedule'],['offer','Offerings']]};
-const av=(t,sz)=>`<div class="av" style="background:${tutors[t].col}${sz?';width:'+sz+'px;height:'+sz+'px;border-radius:'+(sz/3)+'px':''}">${tutors[t].ini}</div>`;
-const thumb=o=>`<div class="thumb"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="22" y="18" width="150" height="84" rx="6" fill="#fff" opacity=".12"/>${o.subject==='Statistics'?'<path d="M34 90 C70 90 70 30 98 30 S126 90 160 90" stroke="#f2b84b" stroke-width="4" fill="none"/>':'<text x="40" y="70" fill="#f2b84b" font-size="28" font-weight="800">x² + 2x = 8</text>'}<circle cx="245" cy="52" r="22" fill="${tutors[o.t].col}"/><rect x="215" y="76" width="60" height="44" rx="20" fill="${tutors[o.t].col}"/></svg><span class="pbtn"></span><span class="dur">${o.dur}</span><span class="cc">CC · transcript</span></div>`;
-function lessonCard(b,role){
- const sl=SL(b.slot),o=O(sl.o),t=tutors[o.t];
+const tabs={learn:[['disc','Discover'],['less','Lessons'],['me','Profile']],teach:[['req','Requests'],['sched','Schedule'],['offer','My offering']]};
+const av=(p,sz)=>`<div class="av" style="background:${people[p].col}${sz?';width:'+sz+'px;height:'+sz+'px;border-radius:'+(sz/3)+'px;font-size:'+Math.round(sz/3)+'px':''}">${people[p].ini}</div>`;
+const thumb=o=>`<div class="thumb"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="22" y="18" width="150" height="84" rx="6" fill="#fff" opacity=".12"/>${o.subject==='Statistics'?'<path d="M34 90 C70 90 70 30 98 30 S126 90 160 90" stroke="#f2b84b" stroke-width="4" fill="none"/>':'<text x="40" y="70" fill="#f2b84b" font-size="28" font-weight="800">x² + 2x = 8</text>'}<circle cx="245" cy="52" r="22" fill="${people[o.t].col}"/><rect x="215" y="76" width="60" height="44" rx="20" fill="${people[o.t].col}"/></svg><span class="pbtn"></span><span class="dur">${o.dur}</span><span class="cc">CC · transcript</span></div>`;
+function lessonCard(b){
+ const sl=SL(b.slot),o=O(sl.o),tut=o.t,teach=S.mode==='teach',other=teach?b.student:tut;
  const step=b.state==='requested'?1:b.state==='accepted'?2:3;
  const btn=(k,l,p)=>`<button class="sm${p?' p':''}" data-a="${k}" data-b="${b.id}">${l}</button>`;
- let acts='';
+ let acts='',demo='';
  if(b.state!=='ended'){
-  if(role==='stu')acts=(b.pay?'':btn('pay','Pay €'+o.rate,1))+(b.fb?'':btn('feedback','Give feedback'))+(closed.includes(b.state)?'':btn('cancel','Cancel'))+(b.fb==='active'?btn('endfb','Remove feedback'):'')+btn('end','Archive');
-  else acts=(b.state==='requested'?btn('accept','Accept',1)+btn('decline','Decline'):btn('complete','Mark completed',1)+btn('noshow','No-show')+btn('cancel','Cancel'))+btn('endpay','Close payment')+btn('end','Archive')}
- return `<div class="lesson"><div class="top">${role==='stu'?av(o.t,40):'<div class="av" style="background:#5b6b75;width:40px;height:40px;border-radius:13px;font-size:14px">WA</div>'}<div><div class="tname">${role==='stu'?esc(t.short):'Wang'} · ${o.subject}</div><div class="tsub">${when(sl)} · €${o.rate}</div></div><span class="state${b.state==='ended'?' c':''}">${b.state}</span></div>
+  if(!teach){
+   acts=(b.pay?'':btn('pay','Pay €'+o.rate,1))+(b.fb?'':btn('feedback','Give feedback'))+(closed.includes(b.state)?'':btn('cancel','Cancel'))+(b.fb==='active'?btn('endfb','Remove feedback'):'')+btn('end','Archive');
+   if(b.state==='requested')demo=btn('accept','Accept')+btn('decline','Decline');
+   else if(b.state==='accepted')demo=btn('complete','Mark completed')+btn('noshow','No-show');
+   else if(b.pay==='active'&&closed.includes(b.state))demo=btn('endpay','Close payment');
+  }else acts=(b.state==='requested'?btn('accept','Accept',1)+btn('decline','Decline'):b.state==='accepted'?btn('complete','Mark completed',1)+btn('noshow','No-show')+btn('cancel','Cancel'):'')+(b.pay==='active'&&closed.includes(b.state)?btn('endpay','Close payment'):'')+(closed.includes(b.state)?btn('end','Archive'):'')}
+ return `<div class="lesson"><div class="top">${av(other,40)}<div><div class="tname">${people[other].name} · ${o.subject}</div><div class="tsub">${teach?'Student':'Tutor'} · ${when(sl)} · €${o.rate}</div></div><span class="state${b.state==='ended'?' c':''}">${b.state}</span></div>
  <div class="track"><i class="on"></i><i class="${step>1?'on':''}"></i><i class="${step>2?'on':''}"></i></div><div class="tl"><span>Requested</span><span>Accepted</span><span>Done</span></div>
- ${role==='tut'&&b.note?`<div class="code" style="font-family:inherit;font-weight:600">Support asked: ${esc(b.note)}</div>`:''}
+ ${teach&&b.note?`<div class="code" style="font-family:inherit;font-weight:600">Support asked: ${esc(b.note)}</div>`:''}
  <div class="badges"><span class="bdg${b.pay==='active'?' g':''}">Payment ${b.pay||'none'}</span><span class="bdg${b.fb==='active'?' g':''}">Feedback ${b.fb||'none'}</span></div>
- <div class="row">${acts}</div></div>`}
+ <div class="row">${acts}</div>${demo?`<div class="demo"><span>${people[tut].name}’s side, simulated for the demo</span><div class="row">${demo}</div></div>`:''}</div>`}
 function view(){
  const top=S.stack[S.stack.length-1];
- if(top&&top.v==='prof'){const o=O(top.o),t=tutors[o.t];return{title:'',back:true,html:`<div class="trow" style="margin-top:4px">${av(o.t,64)}<div><div class="tname" style="font-size:20px">${t.name}</div><div class="tsub">${o.title}</div></div></div>${thumb(o)}
+ if(top&&top.v==='prof'){const o=O(top.o),t=people[o.t];return{title:'',back:true,html:`<div class="trow" style="margin-top:4px">${av(o.t,64)}<div><div class="tname" style="font-size:20px">${t.full}</div><div class="tsub">${o.title}</div></div></div>${thumb(o)}
  <div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">Sample approved</span></div>
  <div class="sec">How I support you</div><div class="hl">${o.support.map(s=>`<div><b>${s}</b>offered in every lesson</div>`).join('')}<div><b>€${o.rate}</b>per 60-min lesson</div></div>
  <div class="sec">About</div><div class="para">${t.bio}</div>
  <div class="sticky"><button class="cta" data-book="${o.id}">Book a lesson · €${o.rate}</button></div>`}}
- if(S.role==='stu'){
-  if(S.tab==='disc'){const fl=S.filter==='All'?offerings:offerings.filter(o=>o.subject===S.filter);
+ const myB=S.bookings.filter(b=>b.student===ME),teachB=S.bookings.filter(mine);
+ if(S.mode==='learn'){
+  if(S.tab==='disc'){const all=offerings.filter(o=>o.t!==ME),fl=S.filter==='All'?all:all.filter(o=>o.subject===S.filter);
    return{title:'Find a tutor',html:`<div class="goal"><div class="ring"></div><div><small>Your learning goal</small><b>${goal.subject}: ${goal.text}</b><small>Budget €${goal.budget}/h · extra time · written summary</small></div></div>
    <div class="chips">${['All','Statistics','Algebra'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.filter===f}">${f}</button>`).join('')}<button class="chip">Captions</button><button class="chip">Lived experience</button></div>
-   ${fl.map(o=>`<button class="tcard" data-o="${o.id}"><div class="trow">${av(o.t)}<div><div class="tname">${tutors[o.t].short}</div><div class="tsub">${o.title}</div></div><div class="price">€${o.rate}<small>60 min</small></div></div><div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">▶ Sample ${o.dur} · CC</span></div></button>`).join('')}`}}
-  if(S.tab==='less'){const L=S.bookings;return{title:'My lessons',html:L.length?L.slice().reverse().map(b=>lessonCard(b,'stu')).join(''):'<div class="empty"><b>No lessons yet</b>Find a tutor and book a slot.</div>'}}
-  return{title:'Profile',html:`<div class="trow" style="margin:6px 0 14px"><div class="av" style="background:#5b6b75;width:64px;height:64px;border-radius:22px">WA</div><div><div class="tname" style="font-size:20px">Wang</div><div class="tsub">Bachelor student · KU Leuven</div></div></div>
-  <div class="sec">Learning goal</div><div class="para"><b>${goal.subject}</b><br>${goal.text}<br><span class="tsub">Budget €${goal.budget} per hour</span></div>
+   ${fl.map(o=>`<button class="tcard" data-o="${o.id}"><div class="trow">${av(o.t)}<div><div class="tname">${people[o.t].name}</div><div class="tsub">${o.title}</div></div><div class="price">€${o.rate}<small>60 min</small></div></div><div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">▶ Sample ${o.dur} · CC</span></div></button>`).join('')}`}}
+  if(S.tab==='less')return{title:'My lessons',html:myB.length?myB.slice().reverse().map(lessonCard).join(''):'<div class="empty"><b>No lessons yet</b>Find a tutor and book a slot.</div>'};
+  return{title:'Profile',html:`<div class="trow" style="margin:6px 0 14px">${av(ME,64)}<div><div class="tname" style="font-size:20px">Wang</div><div class="tsub">Bachelor student · KU Leuven</div></div></div>
+  <div class="sec">Learning</div><div class="para"><b>${goal.subject}</b><br>${goal.text}<br><span class="tsub">Budget €${goal.budget} per hour</span></div>
   <div class="sec">Support needs, shared only with tutors you book</div><div class="badges"><span class="bdg s">Extra time</span><span class="bdg s">Written summary</span><span class="bdg s">Captions on video</span></div>
-  <div class="sec">Accessibility</div><div class="para">Keyboard navigation, screen reader labels, adjustable text size and contrast on every screen.</div>`}}
- if(S.tab==='req'){const L=S.bookings.filter(b=>b.state==='requested');return{title:'Requests',html:L.length?L.map(b=>lessonCard(b,'tut')).join(''):'<div class="empty"><b>No open requests</b>New lesson requests from students appear here.</div>'}}
- if(S.tab==='sched'){const L=S.bookings.filter(b=>b.state!=='requested');return{title:'Schedule',html:L.length?L.map(b=>lessonCard(b,'tut')).join(''):'<div class="empty"><b>Nothing scheduled</b>Accepted lessons appear here.</div>'}}
- return{title:'My offerings',html:offerings.filter(o=>o.t==='tom').map(o=>`<div class="lesson"><div class="top">${av('tom',40)}<div><div class="tname">${o.subject}</div><div class="tsub">€${o.rate}/h · ${slots.filter(s=>s.o===o.id).length} open slots</div></div><span class="state c">sample approved</span></div><div class="code">sampleVideoURL: youtu.be/${o.subject.toLowerCase()}-sample · captionsURL set · videoApproved: true</div></div>`).join('')}}
+  <div class="sec">Teaching</div><div class="para"><b>Algebra</b> · €25 per hour · sample approved<br><span class="tsub">${teachB.filter(b=>b.state==='requested').length} open request(s)</span><div style="height:8px"></div><button class="sm p" data-mode="teach">Switch to teaching</button></div>`}}
+ if(S.tab==='req'){const L=teachB.filter(b=>b.state==='requested');return{title:'Requests',html:L.length?L.map(lessonCard).join(''):'<div class="empty"><b>No open requests</b>New requests for your Algebra lessons appear here.</div>'}}
+ if(S.tab==='sched'){const L=teachB.filter(b=>b.state!=='requested');return{title:'Teaching schedule',html:L.length?L.map(lessonCard).join(''):'<div class="empty"><b>Nothing scheduled</b>Lessons you accept appear here.</div>'}}
+ const o=O('o4');return{title:'My offering',html:`<div class="lesson"><div class="top">${av(ME,40)}<div><div class="tname">${o.subject}</div><div class="tsub">€${o.rate}/h · ${slots.filter(s=>s.o===o.id).length} open slots</div></div><span class="state c">sample approved</span></div><div class="badges">${o.support.map(s=>`<span class="bdg s">${s}</span>`).join('')}<span class="bdg g">Lived experience</span></div><div class="code">sampleVideoURL: youtu.be/algebra-sample · captionsURL set · videoApproved: true</div></div><div class="note" style="padding:0 4px">Your own offerings never show up in your Discover feed.</div>`}}
 let pick={day:null,slot:null};
 function sheet(){
  const sh=$('sheet'),on=!!S.sheet;$('scrim').classList.toggle('on',on);sh.classList.toggle('on',on);if(!on)return;
  const k=S.sheet.k;
  if(k==='book'){const o=O(S.sheet.o),ds=days.filter(d=>slots.some(s=>s.o===o.id&&s.d===d.k));if(!pick.day||!ds.some(d=>d.k===pick.day))pick.day=ds[0].k;
   const ss=slots.filter(s=>s.o===o.id&&s.d===pick.day);
-  sh.innerHTML=`<div class="grab"></div><h3>Book ${tutors[o.t].short} · ${o.subject}</h3><div class="tsub">60-minute lesson · €${o.rate}</div>
+  sh.innerHTML=`<div class="grab"></div><h3>Book ${people[o.t].name} · ${o.subject}</h3><div class="tsub">60-minute lesson · €${o.rate}</div>
   <div class="days">${ds.map(d=>`<button class="day" data-day="${d.k}" aria-pressed="${pick.day===d.k}"><small>${d.w}</small><b>${d.n}</b></button>`).join('')}</div>
   <div class="times">${['09:00','10:00','11:00','13:00','14:00','16:00'].map(h=>{const s=ss.find(x=>x.h===h);return `<button class="time" ${s?`data-sl="${s.id}"`:'disabled'} aria-pressed="${s&&pick.slot===s.id}">${h}</button>`}).join('')}</div>
   <label for="note" class="tsub" style="font-weight:700">What support do you need?</label><textarea id="note" rows="2">Extra time, written summary after the lesson</textarea>
-  <div class="sum"><div><span>Payment</span><b>after ${tutors[o.t].short} accepts</b></div><div><span>Total</span><b>€${o.rate}</b></div></div>
+  <div class="sum"><div><span>Payment</span><b>after ${people[o.t].name} accepts</b></div><div><span>Total</span><b>€${o.rate}</b></div></div>
   <button class="cta" id="doreq" ${pick.slot?'':'disabled style="opacity:.5"'}>Request lesson</button>`;return}
  if(k==='refuse'){sh.innerHTML=`<div class="grab"></div><div class="alert bad"><i>!</i><div><h3>Not allowed</h3><div class="tsub">${esc(S.sheet.why)}</div></div></div><div class="code">${S.sheet.ev} refused by the MERODE prototype rules</div><div style="height:12px"></div><button class="cta dark" data-close>OK</button>`;return}
  if(k==='ok'){sh.innerHTML=`<div class="grab"></div><div class="alert good"><i>✓</i><div><h3>Done</h3><div class="tsub">${esc(S.sheet.msg)}</div></div></div><button class="cta" data-close>Continue</button>`;return}
- if(k==='pay'){const b=B(S.sheet.b),o=O(SL(b.slot).o);sh.innerHTML=`<div class="grab"></div><h3>Checkout</h3><div class="tsub">${tutors[o.t].short} · ${o.subject} · ${when(SL(b.slot))}</div><div class="sum"><div><span>60-min lesson</span><b>€${o.rate}.00</b></div><div><span>Service fee</span><b>€0.00</b></div><div><span>Total</span><b>€${o.rate}.00</b></div></div><div class="tsub" style="margin-bottom:10px">Card ending 4242 · sample</div><button class="cta dark" data-paynow="${b.id}">Pay €${o.rate}</button>`;return}
+ if(k==='pay'){const b=B(S.sheet.b),o=O(SL(b.slot).o);sh.innerHTML=`<div class="grab"></div><h3>Checkout</h3><div class="tsub">${people[o.t].name} · ${o.subject} · ${when(SL(b.slot))}</div><div class="sum"><div><span>60-min lesson</span><b>€${o.rate}.00</b></div><div><span>Service fee</span><b>€0.00</b></div><div><span>Total</span><b>€${o.rate}.00</b></div></div><div class="tsub" style="margin-bottom:10px">Card ending 4242 · sample</div><button class="cta dark" data-paynow="${b.id}">Pay €${o.rate}</button>`;return}
  if(k==='fb'){const b=B(S.sheet.b);sh.innerHTML=`<div class="grab"></div><h3>How was the lesson?</h3><div class="tsub">Rated separately, so other students see which support worked.</div>${['Clarity','Pace','Support given'].map((c,i)=>`<div class="stars">${c}<span>${[1,2,3,4,5].map(n=>`<button data-star="${i}:${n}" class="${(S.sheet.r[i]||0)>=n?'on':''}" aria-label="${c} ${n}">★</button>`).join('')}</span></div>`).join('')}<textarea rows="2">The written summary helped a lot.</textarea><div style="height:10px"></div><button class="cta" data-fbnow="${b.id}">Send feedback</button>`}}
 function render(){
  const v=view();
- $('bar').innerHTML=(v.back?'<button class="back" data-backbtn aria-label="Back">‹</button>':'')+`<h2>${v.title}</h2><div class="role" role="group" aria-label="Role"><button data-role="stu" aria-pressed="${S.role==='stu'}">Wang</button><button data-role="tut" aria-pressed="${S.role==='tut'}">Tom</button></div>`;
+ $('bar').innerHTML=(v.back?'<button class="back" data-backbtn aria-label="Back">‹</button>':'')+`<h2>${v.title}</h2><div class="role" role="group" aria-label="Mode"><button data-mode="learn" aria-pressed="${S.mode==='learn'}">Learn</button><button data-mode="teach" aria-pressed="${S.mode==='teach'}">Teach</button></div>`;
  const vw=$('view');vw.innerHTML=v.html;if(anim){vw.classList.remove('in');void vw.offsetWidth;vw.classList.add('in');anim=false}
- const reqs=S.bookings.filter(b=>b.state==='requested').length;
- $('nav').innerHTML=tabs[S.role].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k&&!S.stack.length}"><svg viewBox="0 0 24 24">${ic[k]}</svg>${l}${k==='req'&&reqs?`<span class="dot">${reqs}</span>`:''}</button>`).join('');
+ const reqs=S.bookings.filter(b=>mine(b)&&b.state==='requested').length;
+ $('nav').innerHTML=tabs[S.mode].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k&&!S.stack.length}"><svg viewBox="0 0 24 24">${ic[k]}</svg>${l}${k==='req'&&reqs?`<span class="dot">${reqs}</span>`:''}</button>`).join('');
  sheet();fsm();
+ if(!$('steps'))return save();
  $('steps').innerHTML=scen.map(([k,t],i)=>`<li class="${S.done[k]?'done':''}"><i>${S.done[k]?'✓':i+1}</i><span>${t}</span></li>`).join('');
- const nx=scen.find(([k])=>!S.done[k]);const tips={wrong:'As Wang, open Tom’s Algebra offering and request any slot.',right:'Now book Tom’s Statistics offering.',early:'In Lessons, tap Pay before Tom has accepted.',paid:'Switch to Tom, accept the request, then pay as Wang.',fb:'As Tom mark it completed, then give feedback as Wang.'};
+ const nx=scen.find(([k])=>!S.done[k]);const tips={wrong:'In Learn mode, open Tom’s Algebra offering and request any slot.',right:'Now book Tom’s Statistics offering.',early:'In Lessons, tap Pay before Tom has answered.',paid:'Accept on Tom’s side (simulated), then pay as Wang.',fb:'Mark it completed on Tom’s side, then give feedback.',teach:'Switch to Teach: Lucas requested Wang’s Algebra lesson. Accept it.'};
  $('next').innerHTML=nx?`<b>Next step</b><span>${tips[nx[0]]}</span>`:'<b>All scenarios done</b><span>Reset to run the demo again.</span>';
- $('log').innerHTML=S.log.length?S.log.map(r=>`<tr><td class="t">${r.t}</td><td><code>${r.ev}</code></td><td class="o">${esc(r.obj)}</td><td>${r.ok?'<span class="okc">accepted</span>':'<span class="badc">refused</span> '+esc(r.why)}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No events yet.</td></tr>';
- try{localStorage.setItem('tutordemo_app',JSON.stringify(S))}catch(e){}}
+ $('log').innerHTML=S.log.length?S.log.map(r=>`<tr><td class="t">${r.t}</td><td><code>${r.ev}</code></td><td class="o">${esc(r.obj)}</td><td>${r.ok?'<span class="okc">accepted</span>'+(r.why?' '+esc(r.why):''):'<span class="badc">refused</span> '+esc(r.why)}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No events yet.</td></tr>';
+ save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const KEY=document.body.classList.contains('solo')?'tutordemo_app3':'tutordemo3';
 const P={initial:[24,40],requested:[120,120],accepted:[290,58],declined:[290,205],completed:[460,30],noShow:[460,120],cancelled:[460,205],ended:[600,120]};
 const EDG=[['initial','requested',''],['requested','accepted','accept'],['requested','declined','decline'],['requested','cancelled','cancel'],['accepted','completed','complete'],['accepted','noShow','noShow'],['accepted','cancelled','cancel'],['completed','ended',''],['noShow','ended',''],['cancelled','ended',''],['declined','ended','']];
 function fsm(){
+ if(!$('fsm'))return;
  const b=S.sel&&B(S.sel),cur=b?b.state:null;
  const clip=(k,dx,dy)=>k==='initial'?9:k==='ended'?20:Math.min(54/(Math.abs(dx)||1e-6),19/(Math.abs(dy)||1e-6))*Math.hypot(dx,dy);
  const edge=([a,c,l])=>{const[x1,y1]=P[a],[x2,y2]=P[c],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s1=clip(a,dx,dy),s2=clip(c,dx,dy),ax=x1+ux*s1,ay=y1+uy*s1,bx=x2-ux*s2,by=y2-uy*s2;
@@ -293,12 +311,12 @@ function fsm(){
   const on=cur===k;return `<rect class="st" x="${x-52}" y="${y-17}" width="104" height="34" rx="17" fill="${on?'var(--amber)':'var(--card)'}" stroke="${on?'var(--amber)':'var(--blue)'}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="${on?'fill:#3a2c00':''}">${k}</text>`};
  const [lx,ly]=P.accepted;
  $('fsm').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`+EDG.map(edge).join('')+`<path d="M${lx-12} ${ly+17} q12 26 24 0" fill="none" stroke="${b&&b.pay?'var(--ok)':'var(--muted)'}" stroke-width="1.6" marker-end="url(#ar)"/><text class="lab" x="${lx}" y="${ly+52}" text-anchor="middle">crPAYMENT</text><text class="lab" x="600" y="88" text-anchor="middle">endBOOKING</text><text class="lab" x="40" y="36">crBOOKING</text>`+Object.keys(P).map(node).join('');
- $('bkname').textContent=b?b.name+(b.pay?' · payment '+b.pay:'')+(b.fb?' · feedback '+b.fb:''):'no booking yet';
- $('picks').innerHTML=S.bookings.map(x=>`<button class="sm${x.id===S.sel?' p':''}" data-pick="${x.id}">${esc(x.name)}: ${x.state}</button>`).join('')}
+ $('bkname').textContent=b?b.name+' · '+people[b.student].name+' with '+people[tutorOf(b)].name+(b.pay?' · payment '+b.pay:'')+(b.fb?' · feedback '+b.fb:''):'pick a booking';
+ $('picks').innerHTML=S.bookings.map(x=>`<button class="sm${x.id===S.sel?' p':''}" data-pick="${x.id}">${esc(x.name)} (${people[x.student].name}→${people[tutorOf(x)].name}): ${x.state}</button>`).join('')}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-close],#scrim');if(!t)return;const d=t.dataset;
  if(t.id==='scrim'||d.close!==undefined){S.sheet=null;render();return}
- if(d.role){S.role=d.role;S.tab=S.role==='stu'?'less':'req';S.stack=[];anim=true;render();return}
+ if(d.mode){S.mode=d.mode;S.tab=S.mode==='teach'?'req':(S.bookings.some(b=>b.student===ME)?'less':'disc');S.stack=[];anim=true;render();return}
  if(t.id==='reset'){S=fresh();pick={day:null,slot:null};render();return}
  if(d.tab){S.tab=d.tab;S.stack=[];anim=true;render();return}
  if(d.backbtn!==undefined){S.stack.pop();anim=true;render();return}
@@ -317,7 +335,7 @@ document.addEventListener('click',e=>{
  if(d.star){const[i,n]=d.star.split(':').map(Number);S.sheet.r[i]=n;sheet();return}
  if(d.fbnow){A.feedback(B(d.fbnow));return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
-try{const sv=JSON.parse(localStorage.getItem('tutordemo_app')||'null');if(sv&&sv.bookings){S=sv;S.sheet=null}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.bookings&&sv.mode){S=sv;S.sheet=null}}catch(e){}
 render();
 }
 </script>
