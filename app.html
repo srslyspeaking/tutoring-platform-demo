@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutoring Platform App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a shipped product shown live in a 15-minute course presentation
+   IDEA a real tutoring app (discover, profile with teaching sample, slot picker, checkout, lessons) beside the MERODE model running under it
+   PICTURE the phone: tutor feed, profile with sticky book bar, bottom sheets; beside it the Booking FSM lighting up
+   COLOUR KU Leuven blue field, white app, amber marks the live state, red refusals, green success
+   TYPE Plus Jakarta Sans 800 + 500
+   LAYOUT laptop: phone left on a blue field, model panel right; phone: app first, model below */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f7,#0b1216);--ink:light-dark(#13212a,#e9f0f3);--muted:light-dark(#5b7180,#9db1bc);--blue:#1d8db0;--deep:light-dark(#005e77,#86cfe4);--amber:#f2b84b;--amberInk:#3a2c00;--red:light-dark(#c62828,#ff8a80);--ok:light-dark(#0f7a5c,#5fd3a8);--card:light-dark(#ffffff,#141e24);--soft:light-dark(#f2f6f9,#1b272e);--line:light-dark(#dfe7ec,#27363e);--app:light-dark(#f7f9fb,#0f171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.hero{background:linear-gradient(160deg,#1d8db0,#0b6b8a);color:#fff;padding:22px max(4vw,16px) 92px}
+.hero h1{margin:0;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;max-width:24ch;text-wrap:balance}
+.hero p{margin:8px 0 0;max-width:68ch;opacity:.92}
+.wrap{display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);gap:28px;padding:0 max(4vw,16px) 40px;max-width:1320px;margin:-72px auto 0;align-items:start}
+.phone{border-radius:46px;background:#05090b;padding:11px;box-shadow:0 30px 60px rgba(0,25,40,.35),inset 0 0 0 2px #2a3338;position:sticky;top:14px}
+.screen{border-radius:36px;background:var(--app);overflow:hidden;height:min(790px,calc(100svh - 48px));display:flex;flex-direction:column;position:relative}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:28px;border-radius:20px;background:#05090b;z-index:5}
+.status{display:flex;justify-content:space-between;padding:13px 26px 2px;font-size:14px;font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+.bar h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:800;flex:1}
+.back{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:20px;line-height:1}
+.role{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.role button{border:0;background:none;font-size:13px;font-weight:700;color:var(--muted);padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.role button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.body{flex:1;overflow-y:auto;padding:4px 16px 18px;scrollbar-width:none}
+.body.in{animation:push .28s ease}
+@keyframes push{from{transform:translateX(24px);opacity:.3}to{transform:none;opacity:1}}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:12px}
+.nav button{flex:1;border:0;background:none;font-size:12px;font-weight:700;color:var(--muted);padding:10px 2px 4px;cursor:pointer;display:grid;justify-items:center;gap:3px;min-height:52px;position:relative}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.nav button[aria-pressed=true]{color:var(--blue)}
+.nav .dot{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.goal{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#005e77,#1d8db0);color:#fff;border-radius:20px;padding:14px 16px;margin:6px 0 12px}
+.goal b{display:block;font-size:16px}.goal small{opacity:.85;font-size:13px}
+.ring{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:var(--amber);flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tcard{background:var(--card);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,40,60,.06);cursor:pointer;border:0;width:100%;text-align:left;display:block}
+.trow{display:flex;gap:12px;align-items:center}
+.av{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex:none}
+.tname{font-weight:800;font-size:16px}.tsub{color:var(--muted);font-size:13px}
+.price{margin-left:auto;text-align:right;font-weight:800;white-space:nowrap}.price small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bdg{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--soft);color:var(--muted)}
+.bdg.s{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--deep)}
+.bdg.g{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.thumb{margin-top:12px;height:120px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3d4f,#1d8db0)}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.pbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92)}
+.pbtn::after{content:"";position:absolute;left:21px;top:16px;border-left:15px solid #0b3d4f;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.cc{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+.dur{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+.sec{font-size:13px;font-weight:800;color:var(--muted);margin:16px 2px 8px}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hl div{background:var(--card);border-radius:16px;padding:12px;font-size:13px;color:var(--muted)}
+.hl b{display:block;color:var(--ink);font-size:14px}
+.para{background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px}
+.sticky{position:sticky;bottom:-18px;margin:14px -16px -18px;padding:12px 16px 16px;background:linear-gradient(transparent,var(--app) 30%)}
+.cta{width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;font-size:16px;padding:14px;cursor:pointer;min-height:52px}
+.cta.dark{background:var(--ink);color:var(--card)}
+.cta.ghost{background:var(--soft);color:var(--ink)}
+.cta.red{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
+.lesson{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.lesson .top{display:flex;gap:10px;align-items:center}
+.state{margin-left:auto;font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--amber);color:var(--amberInk);white-space:nowrap}
+.state.c{background:var(--soft);color:var(--muted)}
+.track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0 4px}
+.track i{height:5px;border-radius:3px;background:var(--line)}.track i.on{background:var(--blue)}
+.tl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sm{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
+.sm.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.sm:focus-visible,.cta:focus-visible,.chip:focus-visible,.tcard:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.scrim{position:absolute;inset:0;background:rgba(5,15,20,.45);z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px 22px;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:86%;overflow-y:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.days{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.day{flex:none;width:58px;border:1px solid var(--line);border-radius:16px;padding:8px 0;text-align:center;cursor:pointer;background:var(--card)}
+.day small{display:block;font-size:12px;color:var(--muted);font-weight:700}.day b{font-size:18px}
+.day[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}.day[aria-pressed=true] small{color:inherit}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.time{border:1px solid var(--line);border-radius:12px;padding:10px 0;text-align:center;font-weight:700;cursor:pointer;background:var(--card);min-height:44px}
+.time[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--deep)}
+.time:disabled{opacity:.35;cursor:default;text-decoration:line-through}
+textarea{width:100%;font:15px "Plus Jakarta Sans",sans-serif;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--soft);color:var(--ink);resize:none}
+.sum{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}.sum div b{white-space:nowrap}
+.alert{display:flex;gap:12px;align-items:flex-start;margin:8px 0 14px}
+.alert i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:22px}
+.alert.bad i{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.alert.good i{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.code{font:600 12px ui-monospace,Menlo,monospace;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px;color:var(--muted);overflow-wrap:anywhere}
+.stars{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px;font-weight:700}
+.stars span{display:flex;gap:2px}
+.stars button{border:0;background:none;font-size:22px;cursor:pointer;color:var(--line);padding:2px;min-width:32px;min-height:36px}
+.stars button.on{color:var(--amber)}
+.panel h2{font-size:clamp(24px,2.4vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;color:#fff;text-wrap:balance}
+.panel>p{margin:0 0 14px;color:rgba(255,255,255,.88);max-width:62ch}
+.box{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,40,60,.08)}
+.box h4{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box h4 span{font-weight:600;color:var(--muted);font-size:14px}
+.fig{position:relative;height:250px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fsm text{font:700 13px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}.fsm .lab{font-size:11px;fill:var(--muted)}
+.st{transition:fill .35s,stroke .35s}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+.next{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:color-mix(in srgb,var(--amber) 22%,var(--card));border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.next b{white-space:nowrap}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;font-size:15px;align-items:flex-start}
+.steps i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.scroll{overflow:auto;max-height:290px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.t,td.o{white-space:nowrap}td.t{color:var(--muted);font-variant-numeric:tabular-nums}
+td code{font:700 12px ui-monospace,Menlo,monospace}
+.okc{color:var(--ok);font-weight:800}.badc{color:var(--red);font-weight:800}
+.reset{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);margin-top:-60px}.phone{position:static;max-width:400px;margin:0 auto;width:100%}.screen{height:700px}.panel h2{color:var(--ink)}.panel>p{color:var(--muted)}}
+@media(max-width:600px){.fig{height:180px}td:last-child{min-width:15em}.phone{padding:8px;border-radius:40px}.screen{border-radius:32px;height:660px}}
+@media(prefers-reduced-motion:reduce){.body.in{animation:none}.sheet,.scrim,.st{transition:none}}
+.solo{background:linear-gradient(160deg,#1d8db0,#0b6b8a);min-height:100svh}
+.solo .hero,.solo .panel{display:none}
+.solo .wrap{grid-template-columns:minmax(0,392px);justify-content:center;margin:0 auto;padding:24px 16px}
+.solo .phone{position:static}
+.solo .screen{height:min(790px,calc(100svh - 70px))}
+</style>
+</head>
+<body class="solo">
+<header class="hero">
+<h1>Accessible Tutoring Platform, running on our v5 model</h1>
+<p>Switch between student Wang and tutor Tom. Every tap fires a MERODE event; the panel on the right shows the Booking life cycle and what the model accepts or refuses.</p>
+</header>
+<main class="wrap">
+<section class="phone" aria-label="App prototype">
+<div class="screen" id="screen">
+<div class="island" aria-hidden="true"></div>
+<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div class="bar" id="bar"></div>
+<div class="body" id="view"></div>
+<nav class="nav" id="nav"></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+</section>
+<section class="panel" aria-label="Model trace">
+<h2>What the model does underneath</h2>
+<p>Sample data: student Wang, tutors Tom and Sara, subjects Statistics and Algebra.</p>
+<div class="next" id="next"></div>
+<div class="box">
+<h4>Booking life cycle <span id="bkname"></span></h4>
+<div class="picks" id="picks"></div>
+<div class="fig"><svg id="fsm" class="fsm" viewBox="0 0 640 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Booking state machine"></svg></div>
+<div class="note">Paying and giving feedback are loops: the state does not change. A booking can end from a closed state once its Payment and Feedback, if any, have ended.</div>
+</div>
+<div class="box"><h4>Acceptance scenarios</h4><ul class="steps" id="steps"></ul></div>
+<div class="box"><h4>Event log <button class="reset" id="reset">Reset demo</button></h4>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Event</th><th>Object</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div></div>
+</section>
+</main>
+<script>
+{
+const goal={subject:'Statistics',text:'Pass the Statistics exam in January',budget:30};
+const tutors={tom:{name:'Tom Peeters',short:'Tom',col:'#1d8db0',ini:'TP',bio:'Master student in statistics. Diagnosed with dyslexia in secondary school, so I explain with worked steps, pauses and a written summary.'},sara:{name:'Sara Janssens',short:'Sara',col:'#c2185b',ini:'SJ',bio:'Teaching assistant in mathematics. Calm pace, visual explanations, every visual described aloud.'}};
+const offerings=[
+ {id:'o1',t:'tom',subject:'Statistics',rate:30,title:'Statistics for first-year students',dur:'4:12',support:['Extra time','Written summary','Captions'],lived:true},
+ {id:'o2',t:'tom',subject:'Algebra',rate:30,title:'Algebra, step by step',dur:'3:40',support:['Extra time','Captions'],lived:true},
+ {id:'o3',t:'sara',subject:'Statistics',rate:35,title:'Statistics with visual explanations',dur:'4:55',support:['Visuals described','Captions'],lived:false}];
+const days=[{k:'d1',w:'Thu',n:11},{k:'d2',w:'Fri',n:12},{k:'d3',w:'Mon',n:15}];
+const slots=[{id:'s1',o:'o1',d:'d1',h:'14:00'},{id:'s2',o:'o1',d:'d2',h:'10:00'},{id:'s3',o:'o1',d:'d3',h:'16:00'},{id:'s4',o:'o2',d:'d1',h:'16:00'},{id:'s5',o:'o2',d:'d2',h:'13:00'},{id:'s6',o:'o3',d:'d1',h:'09:00'},{id:'s7',o:'o3',d:'d3',h:'11:00'}];
+const scen=[['wrong','Statistics goal, Algebra slot: refused by the subject constraint'],['right','Statistics goal, Statistics slot: booking requested'],['early','Payment before the tutor accepts: refused'],['paid','Tutor accepts, student pays: still accepted'],['fb','Lesson completed, feedback given']];
+const fresh=()=>({role:'stu',tab:'disc',stack:[],filter:'All',bookings:[],sel:null,log:[],done:{},n:0,sheet:null});
+let S=fresh(),anim=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const O=id=>offerings.find(o=>o.id===id),SL=id=>slots.find(s=>s.id===id),B=id=>S.bookings.find(b=>b.id===id),D=k=>days.find(d=>d.k===k);
+const when=s=>{const d=D(s.d);return d.w+' '+d.n+' Dec · '+s.h};
+const clock=()=>new Date().toTimeString().slice(0,8);
+const closed=['completed','noShow','cancelled','declined'];
+function log(ev,obj,ok,why){S.log.unshift({t:clock(),ev,obj,ok,why})}
+function check(ev,b,why,apply,okMsg){
+ if(why){log(ev,b?b.name:'BOOKING',false,why);S.sheet={k:'refuse',ev,why};render();return false}
+ apply();log(ev,b?b.name:'BOOKING',true,'');if(okMsg)S.sheet={k:'ok',msg:okMsg};render();return true}
+function request(slotId,note){
+ const sl=SL(slotId),o=O(sl.o),name='Booking '+(S.n+1);
+ const why=o.subject!==goal.subject?'Multiple propagation constraint violated. Your LearningGoal leads to Subject '+goal.subject+', this TutorOffering leads to Subject '+o.subject+'. Both paths must reach the same Subject.':'';
+ if(why)S.done.wrong=true;
+ check('EVcrBOOKING',{name},why,()=>{S.n++;S.bookings.push({id:'b'+S.n,name,slot:slotId,state:'requested',pay:null,fb:null,note});S.sel='b'+S.n;S.done.right=true;S.tab='less';S.stack=[]},'Lesson requested. '+tutors[o.t].short+' will accept or decline it.')}
+const A={
+ accept:b=>check('EVacceptBOOKING',b,b.state!=='requested'?'accept is only possible while the booking is requested (now '+b.state+').':'',()=>{b.state='accepted'},'You accepted the lesson with Wang.'),
+ decline:b=>check('EVdeclineBOOKING',b,b.state!=='requested'?'decline is only possible while the booking is requested.':'',()=>{b.state='declined'},'Request declined.'),
+ cancel:b=>check('EVcancelBOOKING',b,!['requested','accepted'].includes(b.state)?'cancel is only possible while requested or accepted (now '+b.state+').':'',()=>{b.state='cancelled'},'Lesson cancelled. Refunds for eligible cancellations are planned for Release 2.'),
+ complete:b=>check('EVcompleteBOOKING',b,b.state!=='accepted'?'complete is only possible while accepted (now '+b.state+').':'',()=>{b.state='completed'},'Lesson marked as completed.'),
+ noshow:b=>check('EVnoShowBOOKING',b,b.state!=='accepted'?'no-show is only possible while accepted (now '+b.state+').':'',()=>{b.state='noShow'},'Marked as no-show.'),
+ pay:b=>{if(b.state==='requested')S.done.early=true;return check('EVcrPAYMENT',b,b.state!=='accepted'?'A Payment can only be created while the booking is accepted (now '+b.state+').':b.pay?'This booking already has a payment.':'',()=>{b.pay='active';S.done.paid=true},'Paid €'+O(SL(b.slot).o).rate+'. The booking stays accepted.')},
+ endpay:b=>check('EVendPAYMENT',b,b.pay!=='active'?'There is no active payment to close.':!['completed','noShow','cancelled'].includes(b.state)?'The payment record can only be closed in completed, no-show or cancelled.':'',()=>{b.pay='ended'},'Payment record closed.'),
+ feedback:b=>check('EVcrFEEDBACK',b,b.state!=='completed'?'Feedback is only possible once the lesson is completed (now '+b.state+').':b.fb?'Feedback already given.':'',()=>{b.fb='active';S.done.fb=true},'Thanks, your feedback helps other students.'),
+ endfb:b=>check('EVendFEEDBACK',b,b.fb!=='active'?'There is no active feedback.':'',()=>{b.fb='ended'},'Feedback removed.'),
+ end:b=>check('EVendBOOKING',b,!closed.includes(b.state)?'A booking can only end from a closed state.':b.pay==='active'?'Existence dependency: its Payment has not ended yet.':b.fb==='active'?'Existence dependency: its Feedback has not ended yet.':'',()=>{b.state='ended'},'Booking archived.')};
+const ic={disc:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',less:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',req:'<path d="M4 6h16v10H8l-4 4z"/>',sched:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/>',offer:'<path d="M5 4h14v16l-7-4-7 4z"/>'};
+const tabs={stu:[['disc','Discover'],['less','Lessons'],['me','Profile']],tut:[['req','Requests'],['sched','Schedule'],['offer','Offerings']]};
+const av=(t,sz)=>`<div class="av" style="background:${tutors[t].col}${sz?';width:'+sz+'px;height:'+sz+'px;border-radius:'+(sz/3)+'px':''}">${tutors[t].ini}</div>`;
+const thumb=o=>`<div class="thumb"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="22" y="18" width="150" height="84" rx="6" fill="#fff" opacity=".12"/>${o.subject==='Statistics'?'<path d="M34 90 C70 90 70 30 98 30 S126 90 160 90" stroke="#f2b84b" stroke-width="4" fill="none"/>':'<text x="40" y="70" fill="#f2b84b" font-size="28" font-weight="800">x² + 2x = 8</text>'}<circle cx="245" cy="52" r="22" fill="${tutors[o.t].col}"/><rect x="215" y="76" width="60" height="44" rx="20" fill="${tutors[o.t].col}"/></svg><span class="pbtn"></span><span class="dur">${o.dur}</span><span class="cc">CC · transcript</span></div>`;
+function lessonCard(b,role){
+ const sl=SL(b.slot),o=O(sl.o),t=tutors[o.t];
+ const step=b.state==='requested'?1:b.state==='accepted'?2:3;
+ const btn=(k,l,p)=>`<button class="sm${p?' p':''}" data-a="${k}" data-b="${b.id}">${l}</button>`;
+ let acts='';
+ if(b.state!=='ended'){
+  if(role==='stu')acts=(b.pay?'':btn('pay','Pay €'+o.rate,1))+(b.fb?'':btn('feedback','Give feedback'))+(closed.includes(b.state)?'':btn('cancel','Cancel'))+(b.fb==='active'?btn('endfb','Remove feedback'):'')+btn('end','Archive');
+  else acts=(b.state==='requested'?btn('accept','Accept',1)+btn('decline','Decline'):btn('complete','Mark completed',1)+btn('noshow','No-show')+btn('cancel','Cancel'))+btn('endpay','Close payment')+btn('end','Archive')}
+ return `<div class="lesson"><div class="top">${role==='stu'?av(o.t,40):'<div class="av" style="background:#5b6b75;width:40px;height:40px;border-radius:13px;font-size:14px">WA</div>'}<div><div class="tname">${role==='stu'?esc(t.short):'Wang'} · ${o.subject}</div><div class="tsub">${when(sl)} · €${o.rate}</div></div><span class="state${b.state==='ended'?' c':''}">${b.state}</span></div>
+ <div class="track"><i class="on"></i><i class="${step>1?'on':''}"></i><i class="${step>2?'on':''}"></i></div><div class="tl"><span>Requested</span><span>Accepted</span><span>Done</span></div>
+ ${role==='tut'&&b.note?`<div class="code" style="font-family:inherit;font-weight:600">Support asked: ${esc(b.note)}</div>`:''}
+ <div class="badges"><span class="bdg${b.pay==='active'?' g':''}">Payment ${b.pay||'none'}</span><span class="bdg${b.fb==='active'?' g':''}">Feedback ${b.fb||'none'}</span></div>
+ <div class="row">${acts}</div></div>`}
+function view(){
+ const top=S.stack[S.stack.length-1];
+ if(top&&top.v==='prof'){const o=O(top.o),t=tutors[o.t];return{title:'',back:true,html:`<div class="trow" style="margin-top:4px">${av(o.t,64)}<div><div class="tname" style="font-size:20px">${t.name}</div><div class="tsub">${o.title}</div></div></div>${thumb(o)}
+ <div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">Sample approved</span></div>
+ <div class="sec">How I support you</div><div class="hl">${o.support.map(s=>`<div><b>${s}</b>offered in every lesson</div>`).join('')}<div><b>€${o.rate}</b>per 60-min lesson</div></div>
+ <div class="sec">About</div><div class="para">${t.bio}</div>
+ <div class="sticky"><button class="cta" data-book="${o.id}">Book a lesson · €${o.rate}</button></div>`}}
+ if(S.role==='stu'){
+  if(S.tab==='disc'){const fl=S.filter==='All'?offerings:offerings.filter(o=>o.subject===S.filter);
+   return{title:'Find a tutor',html:`<div class="goal"><div class="ring"></div><div><small>Your learning goal</small><b>${goal.subject}: ${goal.text}</b><small>Budget €${goal.budget}/h · extra time · written summary</small></div></div>
+   <div class="chips">${['All','Statistics','Algebra'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.filter===f}">${f}</button>`).join('')}<button class="chip">Captions</button><button class="chip">Lived experience</button></div>
+   ${fl.map(o=>`<button class="tcard" data-o="${o.id}"><div class="trow">${av(o.t)}<div><div class="tname">${tutors[o.t].short}</div><div class="tsub">${o.title}</div></div><div class="price">€${o.rate}<small>60 min</small></div></div><div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">▶ Sample ${o.dur} · CC</span></div></button>`).join('')}`}}
+  if(S.tab==='less'){const L=S.bookings;return{title:'My lessons',html:L.length?L.slice().reverse().map(b=>lessonCard(b,'stu')).join(''):'<div class="empty"><b>No lessons yet</b>Find a tutor and book a slot.</div>'}}
+  return{title:'Profile',html:`<div class="trow" style="margin:6px 0 14px"><div class="av" style="background:#5b6b75;width:64px;height:64px;border-radius:22px">WA</div><div><div class="tname" style="font-size:20px">Wang</div><div class="tsub">Bachelor student · KU Leuven</div></div></div>
+  <div class="sec">Learning goal</div><div class="para"><b>${goal.subject}</b><br>${goal.text}<br><span class="tsub">Budget €${goal.budget} per hour</span></div>
+  <div class="sec">Support needs, shared only with tutors you book</div><div class="badges"><span class="bdg s">Extra time</span><span class="bdg s">Written summary</span><span class="bdg s">Captions on video</span></div>
+  <div class="sec">Accessibility</div><div class="para">Keyboard navigation, screen reader labels, adjustable text size and contrast on every screen.</div>`}}
+ if(S.tab==='req'){const L=S.bookings.filter(b=>b.state==='requested');return{title:'Requests',html:L.length?L.map(b=>lessonCard(b,'tut')).join(''):'<div class="empty"><b>No open requests</b>New lesson requests from students appear here.</div>'}}
+ if(S.tab==='sched'){const L=S.bookings.filter(b=>b.state!=='requested');return{title:'Schedule',html:L.length?L.map(b=>lessonCard(b,'tut')).join(''):'<div class="empty"><b>Nothing scheduled</b>Accepted lessons appear here.</div>'}}
+ return{title:'My offerings',html:offerings.filter(o=>o.t==='tom').map(o=>`<div class="lesson"><div class="top">${av('tom',40)}<div><div class="tname">${o.subject}</div><div class="tsub">€${o.rate}/h · ${slots.filter(s=>s.o===o.id).length} open slots</div></div><span class="state c">sample approved</span></div><div class="code">sampleVideoURL: youtu.be/${o.subject.toLowerCase()}-sample · captionsURL set · videoApproved: true</div></div>`).join('')}}
+let pick={day:null,slot:null};
+function sheet(){
+ const sh=$('sheet'),on=!!S.sheet;$('scrim').classList.toggle('on',on);sh.classList.toggle('on',on);if(!on)return;
+ const k=S.sheet.k;
+ if(k==='book'){const o=O(S.sheet.o),ds=days.filter(d=>slots.some(s=>s.o===o.id&&s.d===d.k));if(!pick.day||!ds.some(d=>d.k===pick.day))pick.day=ds[0].k;
+  const ss=slots.filter(s=>s.o===o.id&&s.d===pick.day);
+  sh.innerHTML=`<div class="grab"></div><h3>Book ${tutors[o.t].short} · ${o.subject}</h3><div class="tsub">60-minute lesson · €${o.rate}</div>
+  <div class="days">${ds.map(d=>`<button class="day" data-day="${d.k}" aria-pressed="${pick.day===d.k}"><small>${d.w}</small><b>${d.n}</b></button>`).join('')}</div>
+  <div class="times">${['09:00','10:00','11:00','13:00','14:00','16:00'].map(h=>{const s=ss.find(x=>x.h===h);return `<button class="time" ${s?`data-sl="${s.id}"`:'disabled'} aria-pressed="${s&&pick.slot===s.id}">${h}</button>`}).join('')}</div>
+  <label for="note" class="tsub" style="font-weight:700">What support do you need?</label><textarea id="note" rows="2">Extra time, written summary after the lesson</textarea>
+  <div class="sum"><div><span>Payment</span><b>after ${tutors[o.t].short} accepts</b></div><div><span>Total</span><b>€${o.rate}</b></div></div>
+  <button class="cta" id="doreq" ${pick.slot?'':'disabled style="opacity:.5"'}>Request lesson</button>`;return}
+ if(k==='refuse'){sh.innerHTML=`<div class="grab"></div><div class="alert bad"><i>!</i><div><h3>Not allowed</h3><div class="tsub">${esc(S.sheet.why)}</div></div></div><div class="code">${S.sheet.ev} refused by the MERODE prototype rules</div><div style="height:12px"></div><button class="cta dark" data-close>OK</button>`;return}
+ if(k==='ok'){sh.innerHTML=`<div class="grab"></div><div class="alert good"><i>✓</i><div><h3>Done</h3><div class="tsub">${esc(S.sheet.msg)}</div></div></div><button class="cta" data-close>Continue</button>`;return}
+ if(k==='pay'){const b=B(S.sheet.b),o=O(SL(b.slot).o);sh.innerHTML=`<div class="grab"></div><h3>Checkout</h3><div class="tsub">${tutors[o.t].short} · ${o.subject} · ${when(SL(b.slot))}</div><div class="sum"><div><span>60-min lesson</span><b>€${o.rate}.00</b></div><div><span>Service fee</span><b>€0.00</b></div><div><span>Total</span><b>€${o.rate}.00</b></div></div><div class="tsub" style="margin-bottom:10px">Card ending 4242 · sample</div><button class="cta dark" data-paynow="${b.id}">Pay €${o.rate}</button>`;return}
+ if(k==='fb'){const b=B(S.sheet.b);sh.innerHTML=`<div class="grab"></div><h3>How was the lesson?</h3><div class="tsub">Rated separately, so other students see which support worked.</div>${['Clarity','Pace','Support given'].map((c,i)=>`<div class="stars">${c}<span>${[1,2,3,4,5].map(n=>`<button data-star="${i}:${n}" class="${(S.sheet.r[i]||0)>=n?'on':''}" aria-label="${c} ${n}">★</button>`).join('')}</span></div>`).join('')}<textarea rows="2">The written summary helped a lot.</textarea><div style="height:10px"></div><button class="cta" data-fbnow="${b.id}">Send feedback</button>`}}
+function render(){
+ const v=view();
+ $('bar').innerHTML=(v.back?'<button class="back" data-backbtn aria-label="Back">‹</button>':'')+`<h2>${v.title}</h2><div class="role" role="group" aria-label="Role"><button data-role="stu" aria-pressed="${S.role==='stu'}">Wang</button><button data-role="tut" aria-pressed="${S.role==='tut'}">Tom</button></div>`;
+ const vw=$('view');vw.innerHTML=v.html;if(anim){vw.classList.remove('in');void vw.offsetWidth;vw.classList.add('in');anim=false}
+ const reqs=S.bookings.filter(b=>b.state==='requested').length;
+ $('nav').innerHTML=tabs[S.role].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k&&!S.stack.length}"><svg viewBox="0 0 24 24">${ic[k]}</svg>${l}${k==='req'&&reqs?`<span class="dot">${reqs}</span>`:''}</button>`).join('');
+ sheet();fsm();
+ $('steps').innerHTML=scen.map(([k,t],i)=>`<li class="${S.done[k]?'done':''}"><i>${S.done[k]?'✓':i+1}</i><span>${t}</span></li>`).join('');
+ const nx=scen.find(([k])=>!S.done[k]);const tips={wrong:'As Wang, open Tom’s Algebra offering and request any slot.',right:'Now book Tom’s Statistics offering.',early:'In Lessons, tap Pay before Tom has accepted.',paid:'Switch to Tom, accept the request, then pay as Wang.',fb:'As Tom mark it completed, then give feedback as Wang.'};
+ $('next').innerHTML=nx?`<b>Next step</b><span>${tips[nx[0]]}</span>`:'<b>All scenarios done</b><span>Reset to run the demo again.</span>';
+ $('log').innerHTML=S.log.length?S.log.map(r=>`<tr><td class="t">${r.t}</td><td><code>${r.ev}</code></td><td class="o">${esc(r.obj)}</td><td>${r.ok?'<span class="okc">accepted</span>':'<span class="badc">refused</span> '+esc(r.why)}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No events yet.</td></tr>';
+ try{localStorage.setItem('tutordemo_app',JSON.stringify(S))}catch(e){}}
+const P={initial:[24,40],requested:[120,120],accepted:[290,58],declined:[290,205],completed:[460,30],noShow:[460,120],cancelled:[460,205],ended:[600,120]};
+const EDG=[['initial','requested',''],['requested','accepted','accept'],['requested','declined','decline'],['requested','cancelled','cancel'],['accepted','completed','complete'],['accepted','noShow','noShow'],['accepted','cancelled','cancel'],['completed','ended',''],['noShow','ended',''],['cancelled','ended',''],['declined','ended','']];
+function fsm(){
+ const b=S.sel&&B(S.sel),cur=b?b.state:null;
+ const clip=(k,dx,dy)=>k==='initial'?9:k==='ended'?20:Math.min(54/(Math.abs(dx)||1e-6),19/(Math.abs(dy)||1e-6))*Math.hypot(dx,dy);
+ const edge=([a,c,l])=>{const[x1,y1]=P[a],[x2,y2]=P[c],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,s1=clip(a,dx,dy),s2=clip(c,dx,dy),ax=x1+ux*s1,ay=y1+uy*s1,bx=x2-ux*s2,by=y2-uy*s2;
+  return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>${l?`<text class="lab" x="${(ax+bx)/2}" y="${(ay+by)/2-6}" text-anchor="middle">${l}</text>`:''}`};
+ const node=k=>{const[x,y]=P[k];if(k==='initial')return `<circle cx="${x}" cy="${y}" r="9" fill="var(--ink)"/>`;
+  if(k==='ended')return `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="var(--ink)" stroke-width="2"/><circle class="st" cx="${x}" cy="${y}" r="11" fill="${cur==='ended'?'var(--amber)':'var(--ink)'}"/><text class="lab" x="${x}" y="${y+36}" text-anchor="middle">ended</text>`;
+  const on=cur===k;return `<rect class="st" x="${x-52}" y="${y-17}" width="104" height="34" rx="17" fill="${on?'var(--amber)':'var(--card)'}" stroke="${on?'var(--amber)':'var(--blue)'}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="${on?'fill:#3a2c00':''}">${k}</text>`};
+ const [lx,ly]=P.accepted;
+ $('fsm').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`+EDG.map(edge).join('')+`<path d="M${lx-12} ${ly+17} q12 26 24 0" fill="none" stroke="${b&&b.pay?'var(--ok)':'var(--muted)'}" stroke-width="1.6" marker-end="url(#ar)"/><text class="lab" x="${lx}" y="${ly+52}" text-anchor="middle">crPAYMENT</text><text class="lab" x="600" y="88" text-anchor="middle">endBOOKING</text><text class="lab" x="40" y="36">crBOOKING</text>`+Object.keys(P).map(node).join('');
+ $('bkname').textContent=b?b.name+(b.pay?' · payment '+b.pay:'')+(b.fb?' · feedback '+b.fb:''):'no booking yet';
+ $('picks').innerHTML=S.bookings.map(x=>`<button class="sm${x.id===S.sel?' p':''}" data-pick="${x.id}">${esc(x.name)}: ${x.state}</button>`).join('')}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-close],#scrim');if(!t)return;const d=t.dataset;
+ if(t.id==='scrim'||d.close!==undefined){S.sheet=null;render();return}
+ if(d.role){S.role=d.role;S.tab=S.role==='stu'?'less':'req';S.stack=[];anim=true;render();return}
+ if(t.id==='reset'){S=fresh();pick={day:null,slot:null};render();return}
+ if(d.tab){S.tab=d.tab;S.stack=[];anim=true;render();return}
+ if(d.backbtn!==undefined){S.stack.pop();anim=true;render();return}
+ if(d.f){S.filter=d.f;render();return}
+ if(d.o){S.stack.push({v:'prof',o:d.o});anim=true;render();$('view').scrollTop=0;return}
+ if(d.book){pick={day:null,slot:null};S.sheet={k:'book',o:d.book};render();return}
+ if(d.day){pick.day=d.day;pick.slot=null;sheet();return}
+ if(d.sl){pick.slot=d.sl;sheet();return}
+ if(t.id==='doreq'&&pick.slot){const n=$('note').value;S.sheet=null;request(pick.slot,n);return}
+ if(d.pick){S.sel=d.pick;render();return}
+ if(d.a){const b=B(d.b);S.sel=b.id;
+  if(d.a==='pay'&&b.state==='accepted'&&!b.pay){S.sheet={k:'pay',b:b.id};render();return}
+  if(d.a==='feedback'&&b.state==='completed'&&!b.fb){S.sheet={k:'fb',b:b.id,r:[5,4,5]};render();return}
+  A[d.a](b);return}
+ if(d.paynow){A.pay(B(d.paynow));return}
+ if(d.star){const[i,n]=d.star.split(':').map(Number);S.sheet.r[i]=n;sheet();return}
+ if(d.fbnow){A.feedback(B(d.fbnow));return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
+try{const sv=JSON.parse(localStorage.getItem('tutordemo_app')||'null');if(sv&&sv.bookings){S=sv;S.sheet=null}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
