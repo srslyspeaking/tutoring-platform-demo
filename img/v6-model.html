@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif}
+svg text{font-family:Arial,Helvetica,sans-serif}
+</style></head><body>
+<svg id="d" width="1300" height="560" viewBox="0 0 1300 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b7180"/></marker>
+</defs>
+<!-- panel titles -->
+<text x="10" y="22" font-size="15" font-weight="700" fill="#005e77">EDG EXCERPT · NEW OBJECT TYPE</text>
+<text x="560" y="22" font-size="15" font-weight="700" fill="#005e77">FSM OF PAYMENT · RELEASE 2</text>
+<text x="560" y="300" font-size="15" font-weight="700" fill="#005e77">FSM OF TIMEPROPOSAL · LATER</text>
+<line x1="530" y1="10" x2="530" y2="550" stroke="#dfe7ec" stroke-width="2"/>
+
+<!-- EDG -->
+<g font-size="14" font-weight="700" text-anchor="middle">
+ <rect x="40" y="60" width="180" height="50" rx="4" fill="#fff" stroke="#2f4d5d" stroke-width="2"/><text x="130" y="91" fill="#2f4d5d">LEARNINGGOAL</text>
+ <rect x="300" y="60" width="180" height="50" rx="4" fill="#fff" stroke="#2f4d5d" stroke-width="2"/><text x="390" y="91" fill="#2f4d5d">TIMESLOT</text>
+ <rect x="170" y="220" width="180" height="50" rx="4" fill="#fff" stroke="#2f4d5d" stroke-width="2"/><text x="260" y="251" fill="#2f4d5d">BOOKING</text>
+ <rect x="20" y="400" width="150" height="50" rx="4" fill="#fff" stroke="#2f4d5d" stroke-width="2"/><text x="95" y="431" fill="#2f4d5d">PAYMENT</text>
+ <rect x="185" y="400" width="150" height="50" rx="4" fill="#fff" stroke="#2f4d5d" stroke-width="2"/><text x="260" y="431" fill="#2f4d5d">FEEDBACK</text>
+ <rect x="350" y="400" width="170" height="50" rx="4" fill="#fcefd3" stroke="#d9931a" stroke-width="2.5"/><text x="435" y="431" fill="#3a2c00">TIMEPROPOSAL</text>
+</g>
+<g stroke="#2f4d5d" stroke-width="2" fill="none">
+ <line x1="130" y1="110" x2="230" y2="220"/><line x1="390" y1="110" x2="290" y2="220"/>
+ <line x1="95" y1="400" x2="230" y2="270"/><line x1="260" y1="400" x2="260" y2="270"/>
+ <line x1="435" y1="400" x2="290" y2="270" stroke="#d9931a" stroke-width="2.5"/>
+</g>
+<g font-size="12" fill="#5b7180">
+ <text x="55" y="390">0..1</text><text x="266" y="390">0..1</text><text x="445" y="390" fill="#a3650f" font-weight="700">0..*</text>
+</g>
+<text x="20" y="490" font-size="13" fill="#2f4d5d">New: TIMEPROPOSAL depends on BOOKING only (proposed start and end,</text>
+<text x="20" y="508" font-size="13" fill="#2f4d5d">proposed by, reason), so no new multiple propagation and no new constraint.</text>
+<text x="20" y="532" font-size="13" fill="#5b7180">Unchanged: the EQUAL_TO constraint on BOOKING from v5.</text>
+
+<!-- PAYMENT FSM -->
+<g font-size="13" font-weight="700" text-anchor="middle">
+ <circle cx="585" cy="110" r="9" fill="#2f4d5d"/>
+ <rect x="650" y="90" width="120" height="40" rx="20" fill="#fff" stroke="#1d8db0" stroke-width="2"/><text x="710" y="115" fill="#2f4d5d">paid</text>
+ <rect x="900" y="90" width="130" height="40" rx="20" fill="#fcefd3" stroke="#d9931a" stroke-width="2.5"/><text x="965" y="115" fill="#3a2c00">refunded</text>
+ <circle cx="1180" cy="110" r="16" fill="none" stroke="#2f4d5d" stroke-width="2"/><circle cx="1180" cy="110" r="9" fill="#2f4d5d"/>
+</g>
+<g stroke="#5b7180" stroke-width="1.8" fill="none" marker-end="url(#a)">
+ <line x1="595" y1="110" x2="648" y2="110"/>
+ <line x1="770" y1="110" x2="898" y2="110" stroke="#d9931a" stroke-width="2.5"/>
+ <line x1="1030" y1="110" x2="1162" y2="110"/>
+ <path d="M710 132 Q 940 220 1170 126"/>
+</g>
+<g font-size="12" fill="#5b7180" text-anchor="middle">
+ <text x="608" y="96">crPAYMENT</text>
+ <text x="834" y="100" fill="#a3650f" font-weight="700">refundPAYMENT</text>
+ <text x="1096" y="100">endPAYMENT</text>
+ <text x="940" y="192">endPAYMENT</text>
+</g>
+<text x="560" y="240" font-size="13" fill="#2f4d5d">BOOKING accepts refundPAYMENT only in its cancelled state,</text>
+<text x="560" y="258" font-size="13" fill="#2f4d5d">so a refund before cancellation is refused by the model.</text>
+
+<!-- TIMEPROPOSAL FSM -->
+<g font-size="13" font-weight="700" text-anchor="middle">
+ <circle cx="585" cy="400" r="9" fill="#2f4d5d"/>
+ <rect x="650" y="380" width="120" height="40" rx="20" fill="#fff" stroke="#1d8db0" stroke-width="2"/><text x="710" y="405" fill="#2f4d5d">proposed</text>
+ <rect x="900" y="330" width="120" height="40" rx="20" fill="#fff" stroke="#1d8db0" stroke-width="2"/><text x="960" y="355" fill="#2f4d5d">accepted</text>
+ <rect x="900" y="430" width="120" height="40" rx="20" fill="#fff" stroke="#1d8db0" stroke-width="2"/><text x="960" y="455" fill="#2f4d5d">rejected</text>
+ <circle cx="1180" cy="400" r="16" fill="none" stroke="#2f4d5d" stroke-width="2"/><circle cx="1180" cy="400" r="9" fill="#2f4d5d"/>
+</g>
+<g stroke="#5b7180" stroke-width="1.8" fill="none" marker-end="url(#a)">
+ <line x1="595" y1="400" x2="648" y2="400"/>
+ <line x1="770" y1="392" x2="898" y2="354"/><line x1="770" y1="408" x2="898" y2="446"/>
+ <line x1="1020" y1="354" x2="1164" y2="394"/><line x1="1020" y1="446" x2="1164" y2="406"/>
+</g>
+<g font-size="12" fill="#5b7180" text-anchor="middle">
+ <text x="620" y="390">cr</text><text x="820" y="358">accept</text><text x="820" y="452">reject</text><text x="1100" y="362">end</text><text x="1100" y="446">end</text>
+</g>
+<text x="560" y="510" font-size="13" fill="#2f4d5d">Made while the booking is requested (tutor proposes another time) or accepted</text>
+<text x="560" y="528" font-size="13" fill="#2f4d5d">(reschedule). On accept: new BOOKING created and accepted, PAYMENT transferred,</text>
+<text x="560" y="546" font-size="13" fill="#2f4d5d">old BOOKING cancelled and ended.</text>
+</svg>
+</body></html>
