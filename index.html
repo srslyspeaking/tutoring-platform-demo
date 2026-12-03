@@ -84,6 +84,13 @@ button{font:inherit;color:inherit}
 .sm.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .sm:focus-visible,.cta:focus-visible,.chip:focus-visible,.tcard:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .demo{border:1.5px dashed var(--line);border-radius:14px;padding:8px 10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}.demo .row{margin-top:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0 4px}
+.seg button{border:0;border-radius:10px;background:none;font-weight:700;font-size:13px;padding:9px 6px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--deep)}
+.prop{margin-top:10px;border-radius:14px;background:color-mix(in srgb,var(--amber) 20%,var(--card));padding:10px 12px;font-size:13px}
+.prop b{display:block;font-size:14px}.prop span{color:var(--muted);font-weight:600}
+.slotlist{display:grid;gap:8px;margin:12px 0}
+.slotlist .time{text-align:left;padding:12px 14px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .scrim{position:absolute;inset:0;background:rgba(5,15,20,.45);z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -143,8 +150,8 @@ td code{font:700 12px ui-monospace,Menlo,monospace}
 </head>
 <body>
 <header class="hero">
-<h1>Accessible Tutoring Platform, running on our v5 model</h1>
-<p>One account, two modes: Wang learns Statistics from Tom and teaches Algebra to other students. Every tap fires a MERODE event; the panel shows the Booking life cycle and what the model accepts or refuses.</p>
+<h1>Accessible Tutoring Platform, running on our v6 model</h1>
+<p>One account, two modes: Wang learns Statistics from Tom and teaches Algebra to other students. Now with the v6 model: half-price trials, refunds after cancellation, rescheduling and editable feedback. Every tap fires a MERODE event; the panel shows the Booking life cycle and what the model accepts or refuses.</p>
 </header>
 <main class="wrap">
 <section class="phone" aria-label="App prototype">
@@ -183,15 +190,16 @@ const people={
  sara:{name:'Sara',full:'Sara Janssens',col:'#c2185b',ini:'SJ',bio:'Teaching assistant in mathematics. Calm pace, visual explanations, every visual described aloud.'},
  lucas:{name:'Lucas',full:'Lucas Maes',col:'#d9731a',ini:'LM'}};
 const offerings=[
- {id:'o1',t:'tom',subject:'Statistics',rate:30,title:'Statistics for first-year students',dur:'4:12',support:['Extra time','Written summary','Captions'],lived:true},
- {id:'o2',t:'tom',subject:'Algebra',rate:30,title:'Algebra, step by step',dur:'3:40',support:['Extra time','Captions'],lived:true},
- {id:'o3',t:'sara',subject:'Statistics',rate:35,title:'Statistics with visual explanations',dur:'4:55',support:['Visuals described','Captions'],lived:false},
- {id:'o4',t:'wang',subject:'Algebra',rate:25,title:'Algebra, explained slowly',dur:'3:05',support:['Extra time','Written summary','Captions'],lived:true}];
+ {id:'o1',t:'tom',subject:'Statistics',rate:30,title:'Statistics for first-year students',dur:'4:12',support:['Extra time','Written summary','Captions'],lived:true,trial:true},
+ {id:'o2',t:'tom',subject:'Algebra',rate:30,title:'Algebra, step by step',dur:'3:40',support:['Extra time','Captions'],lived:true,trial:true},
+ {id:'o3',t:'sara',subject:'Statistics',rate:35,title:'Statistics with visual explanations',dur:'4:55',support:['Visuals described','Captions'],lived:false,trial:false},
+ {id:'o4',t:'wang',subject:'Algebra',rate:25,title:'Algebra, explained slowly',dur:'3:05',support:['Extra time','Written summary','Captions'],lived:true,trial:false}];
 const days=[{k:'d1',w:'Thu',n:11},{k:'d2',w:'Fri',n:12},{k:'d3',w:'Mon',n:15}];
-const slots=[{id:'s1',o:'o1',d:'d1',h:'14:00'},{id:'s2',o:'o1',d:'d2',h:'10:00'},{id:'s3',o:'o1',d:'d3',h:'16:00'},{id:'s4',o:'o2',d:'d1',h:'16:00'},{id:'s5',o:'o2',d:'d2',h:'13:00'},{id:'s6',o:'o3',d:'d1',h:'09:00'},{id:'s7',o:'o3',d:'d3',h:'11:00'},{id:'s8',o:'o4',d:'d2',h:'16:00'},{id:'s9',o:'o4',d:'d3',h:'09:00'}];
-const scen=[['wrong','Learn: Statistics goal, Algebra offering refused by the subject constraint'],['right','Learn: Tom’s Statistics offering booked, request open'],['early','Paying before Tom accepts: refused'],['paid','Tom accepts, Wang pays: the booking stays accepted'],['fb','Lesson completed, Wang leaves feedback'],['teach','Teach: Wang accepts Lucas’s Algebra request']];
+const slots=[{id:'s1',o:'o1',d:'d1',h:'14:00',trial:true},{id:'s2',o:'o1',d:'d2',h:'10:00',trial:false},{id:'s3',o:'o1',d:'d3',h:'16:00',trial:true},{id:'s10',o:'o1',d:'d2',h:'14:00',trial:true},{id:'s4',o:'o2',d:'d1',h:'16:00',trial:true},{id:'s5',o:'o2',d:'d2',h:'13:00',trial:false},{id:'s6',o:'o3',d:'d1',h:'09:00',trial:false},{id:'s7',o:'o3',d:'d3',h:'11:00',trial:false},{id:'s8',o:'o4',d:'d2',h:'16:00',trial:false},{id:'s9',o:'o4',d:'d3',h:'09:00',trial:false}];
+const scen=[['wrong','Learn: Statistics goal, Algebra offering refused by the subject constraint'],['right','Learn: Tom’s Statistics offering booked, request open'],['early','Paying before Tom accepts: refused'],['paid','Tom accepts, Wang pays: the booking stays accepted'],['fb','Lesson completed, Wang leaves feedback'],['teach','Teach: Wang accepts Lucas’s Algebra request'],
+ ['trial','Release 2: Wang books a half-price trial with Tom'],['trial2','Release 2: a second trial with Tom is refused (one per pair)'],['refund','Release 2: refund is refused until the booking is cancelled, then accepted'],['resched','Later: reschedule accepted, payment moves to the new booking']];
 const clock=()=>new Date().toTimeString().slice(0,8);
-const fresh=()=>({mode:'learn',tab:'disc',stack:[],filter:'All',bookings:[{id:'b1',name:'Booking 1',slot:'s8',student:'lucas',state:'requested',pay:null,fb:null,note:'Captions on and a slower pace, please'}],sel:null,log:[{t:clock(),ev:'EVcrBOOKING',obj:'Booking 1',ok:true,why:'Lucas requests Wang’s Algebra lesson'}],done:{},n:1,sheet:null});
+const fresh=()=>({mode:'learn',tab:'disc',stack:[],filter:'All',bookings:[{id:'b1',name:'Booking 1',slot:'s8',student:'lucas',state:'requested',pay:null,fb:null,prop:null,isTrial:false,price:25,note:'Captions on and a slower pace, please'}],sel:null,log:[{t:clock(),ev:'EVcrBOOKING',obj:'Booking 1',ok:true,why:'Lucas requests Wang’s Algebra lesson'}],done:{},n:1,np:0,sheet:null});
 let S=fresh(),anim=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,27 +207,61 @@ const O=id=>offerings.find(o=>o.id===id),SL=id=>slots.find(s=>s.id===id),B=id=>S
 const tutorOf=b=>O(SL(b.slot).o).t;
 const when=s=>{const d=D(s.d);return d.w+' '+d.n+' Dec · '+s.h};
 const closed=['completed','noShow','cancelled','declined'];
-function log(ev,obj,ok,why){S.log.unshift({t:clock(),ev,obj,ok,why})}
-function check(ev,b,why,apply,okMsg){
- if(why){log(ev,b?b.name:'BOOKING',false,why);S.sheet={k:'refuse',ev,why};render();return false}
- apply();log(ev,b?b.name:'BOOKING',true,'');if(okMsg)S.sheet={k:'ok',msg:okMsg};render();return true}
-function request(slotId,note){
- const sl=SL(slotId),o=O(sl.o),name='Booking '+(S.n+1);
- const why=o.subject!==goal.subject?'Multiple propagation constraint violated. Your LearningGoal leads to Subject '+goal.subject+', this TutorOffering leads to Subject '+o.subject+'. Both paths must reach the same Subject.':'';
- if(why)S.done.wrong=true;
- check('EVcrBOOKING',{name},why,()=>{S.n++;S.bookings.push({id:'b'+S.n,name,slot:slotId,student:ME,state:'requested',pay:null,fb:null,note});S.sel='b'+S.n;S.done.right=true;S.tab='less';S.stack=[]},'Lesson requested. '+people[o.t].name+' will accept or decline it.')}
+const live=['requested','accepted'];
 const mine=b=>tutorOf(b)===ME;
+const taken=id=>S.bookings.some(b=>b.slot===id&&!['declined','cancelled','ended'].includes(b.state));
+const openProp=b=>b.prop&&b.prop.state==='proposed';
+function log(ev,obj,ok,why){S.log.unshift({t:clock(),ev,obj,ok,why})}
+function fail(ev,obj,why){log(ev,obj,false,why);S.sheet={k:'refuse',ev,why};render();return false}
+function check(ev,b,why,apply,okMsg){
+ if(why)return fail(ev,b?b.name:'BOOKING',why);
+ apply();log(ev,b?b.name:'BOOKING',true,'');if(okMsg)S.sheet={k:'ok',msg:okMsg};render();return true}
+function newBooking(slotId,student,isTrial,note){
+ const o=O(SL(slotId).o);S.n++;const b={id:'b'+S.n,name:'Booking '+S.n,slot:slotId,student,state:'requested',pay:null,fb:null,prop:null,isTrial,price:isTrial?o.rate/2:o.rate,note};S.bookings.push(b);return b}
+function request(slotId,note,isTrial){
+ const sl=SL(slotId),o=O(sl.o),name='Booking '+(S.n+1);
+ if(o.subject!==goal.subject){S.done.wrong=true;return fail('EVcrBOOKING',name,'Multiple propagation constraint violated. Your LearningGoal leads to Subject '+goal.subject+', this TutorOffering leads to Subject '+o.subject+'. Both paths must reach the same Subject.')}
+ if(isTrial){
+  if(!o.trial||!sl.trial)return fail('EVcrBOOKING',name,'Business rule (Release 2): a trial needs a tutor who offers the trial discount and a timeslot that is open for trials.');
+  if(S.bookings.some(b=>b.student===ME&&b.isTrial&&tutorOf(b)===o.t&&!['declined','cancelled'].includes(b.state))){S.done.trial2=true;return fail('EVcrBOOKING',name,'Business rule (Release 2): one trial per student–tutor pair. Wang already has a trial with '+people[o.t].name+'.')}}
+ const b=newBooking(slotId,ME,isTrial,note);S.sel=b.id;S.done.right=true;if(isTrial)S.done.trial=true;S.tab='less';S.stack=[];
+ log('EVcrBOOKING',b.name,true,isTrial?'trial, price €'+b.price:'');S.sheet={k:'ok',msg:(isTrial?'Trial lesson requested at €'+b.price+' (50%). ':'Lesson requested. ')+people[o.t].name+' will accept or decline it.'};render()}
 const A={
  accept:b=>check('EVacceptBOOKING',b,b.state!=='requested'?'accept is only possible while the booking is requested (now '+b.state+').':'',()=>{b.state='accepted';if(mine(b))S.done.teach=true},mine(b)?'You accepted '+people[b.student].name+'’s lesson.':people[tutorOf(b)].name+' accepted your request. You can pay now.'),
  decline:b=>check('EVdeclineBOOKING',b,b.state!=='requested'?'decline is only possible while the booking is requested.':'',()=>{b.state='declined'},'Request declined.'),
- cancel:b=>check('EVcancelBOOKING',b,!['requested','accepted'].includes(b.state)?'cancel is only possible while requested or accepted (now '+b.state+').':'',()=>{b.state='cancelled'},'Lesson cancelled. Refunds for eligible cancellations are planned for Release 2.'),
+ cancel:b=>check('EVcancelBOOKING',b,!live.includes(b.state)?'cancel is only possible while requested or accepted (now '+b.state+').':'',()=>{b.state='cancelled'},'Lesson cancelled.'+(b.pay==='paid'?' The payment can now be refunded.':'')),
  complete:b=>check('EVcompleteBOOKING',b,b.state!=='accepted'?'complete is only possible while accepted (now '+b.state+').':'',()=>{b.state='completed'},'Lesson marked as completed.'),
  noshow:b=>check('EVnoShowBOOKING',b,b.state!=='accepted'?'no-show is only possible while accepted (now '+b.state+').':'',()=>{b.state='noShow'},'Marked as no-show.'),
- pay:b=>{if(b.state==='requested')S.done.early=true;return check('EVcrPAYMENT',b,b.state!=='accepted'?'A Payment can only be created while the booking is accepted (now '+b.state+').':b.pay?'This booking already has a payment.':'',()=>{b.pay='active';S.done.paid=true},'Paid €'+O(SL(b.slot).o).rate+'. The booking stays accepted.')},
- endpay:b=>check('EVendPAYMENT',b,b.pay!=='active'?'There is no active payment to close.':!['completed','noShow','cancelled'].includes(b.state)?'The payment record can only be closed in completed, no-show or cancelled.':'',()=>{b.pay='ended'},'Payment record closed.'),
+ pay:b=>{if(b.state==='requested')S.done.early=true;return check('EVcrPAYMENT',b,b.state!=='accepted'?'A Payment can only be created while the booking is accepted (now '+b.state+').':b.pay?'This booking already has a payment.':'',()=>{b.pay='paid';S.done.paid=true},'Paid €'+b.price+'. The booking stays accepted.')},
+ refund:b=>{const why=b.pay!=='paid'?'There is no paid payment to refund (payment '+(b.pay||'none')+').':b.state!=='cancelled'?'refundPAYMENT is only possible while the booking is cancelled (now '+b.state+'). The BOOKING FSM refuses it.':'';
+  if(why&&b.pay==='paid')S.done.refundTry=true;
+  return check('EVrefundPAYMENT',b,why,()=>{b.pay='refunded';if(S.done.refundTry)S.done.refund=true;else S.done.refund=true},'€'+b.price+' refunded. Payment: paid → refunded.')},
+ endpay:b=>check('EVendPAYMENT',b,!['paid','refunded'].includes(b.pay)?'There is no open payment record to close.':!['completed','noShow','cancelled'].includes(b.state)?'The payment record can only be closed in completed, no-show or cancelled.':'',()=>{b.pay='ended'},'Payment record closed.'),
  feedback:b=>check('EVcrFEEDBACK',b,b.state!=='completed'?'Feedback is only possible once the lesson is completed (now '+b.state+').':b.fb?'Feedback already given.':'',()=>{b.fb='active';S.done.fb=true},'Thanks, your feedback helps other students.'),
+ editfb:b=>check('EVeditFEEDBACK',b,b.fb!=='active'?'There is no feedback to edit.':b.state!=='completed'?'Feedback can only be edited while the booking is completed.':'',()=>{},'Feedback updated.'),
  endfb:b=>check('EVendFEEDBACK',b,b.fb!=='active'?'There is no active feedback.':'',()=>{b.fb='ended'},'Feedback removed.'),
- end:b=>check('EVendBOOKING',b,!closed.includes(b.state)?'A booking can only end from a closed state.':b.pay==='active'?'Existence dependency: its Payment has not ended yet.':b.fb==='active'?'Existence dependency: its Feedback has not ended yet.':'',()=>{b.state='ended'},'Booking archived.')};
+ end:b=>check('EVendBOOKING',b,!closed.includes(b.state)?'A booking can only end from a closed state.':['paid','refunded'].includes(b.pay)?'Existence dependency: its Payment has not ended yet.':b.fb==='active'?'Existence dependency: its Feedback has not ended yet.':b.prop&&b.prop.state!=='ended'?'Existence dependency: its TimeProposal has not ended yet.':'',()=>{b.state='ended'},'Booking archived.'),
+ rejectprop:b=>{if(!openProp(b))return fail('EVrejectTIMEPROPOSAL',b.name,'There is no open time proposal.');
+  b.prop.state='rejected';log('EVrejectTIMEPROPOSAL','TimeProposal '+b.prop.n,true,'');b.prop.state='ended';log('EVendTIMEPROPOSAL','TimeProposal '+b.prop.n,true,'');S.sheet={k:'ok',msg:'Proposal rejected. The booking keeps its original time.'};render()},
+ acceptprop:b=>{if(!openProp(b))return fail('EVacceptTIMEPROPOSAL',b.name,'There is no open time proposal.');
+  if(!live.includes(b.state))return fail('EVacceptTIMEPROPOSAL',b.name,'A proposal can only be accepted while the booking is requested or accepted.');
+  const p=b.prop,pn='TimeProposal '+p.n;p.state='accepted';log('EVacceptTIMEPROPOSAL',pn,true,'');
+  const nb=newBooking(p.slot,b.student,b.isTrial,b.note);nb.price=b.price;log('EVcrBOOKING',nb.name,true,'reschedule of '+b.name);
+  nb.state='accepted';log('EVacceptBOOKING',nb.name,true,'agreed in the proposal');
+  const wasPaid=b.pay==='paid';
+  if(wasPaid){nb.pay='paid';log('EVcrPAYMENT',nb.name,true,'transferred from '+b.name+', no new charge')}
+  b.state='cancelled';log('EVcancelBOOKING',b.name,true,'replaced by '+nb.name);
+  if(wasPaid){b.pay='ended';log('EVendPAYMENT',b.name,true,'transferred')}
+  p.state='ended';log('EVendTIMEPROPOSAL',pn,true,'');
+  b.state='ended';log('EVendBOOKING',b.name,true,'');
+  S.sel=nb.id;if(wasPaid)S.done.resched=true;
+  S.sheet={k:'ok',msg:'Moved to '+when(SL(nb.slot))+'. '+nb.name+' is accepted'+(wasPaid?' and the payment moved with it.':'.')+' '+b.name+' was cancelled and ended.'};render()}};
+function propose(b,slotId){
+ if(!live.includes(b.state))return fail('EVcrTIMEPROPOSAL',b.name,'A new time can only be proposed while the booking is requested or accepted (now '+b.state+').');
+ if(openProp(b))return fail('EVcrTIMEPROPOSAL',b.name,'There is already an open proposal for this booking.');
+ S.np++;const by=b.state==='requested'?tutorOf(b):(S.mode==='teach'?ME:b.student);
+ b.prop={n:S.np,slot:slotId,by,state:'proposed'};log('EVcrTIMEPROPOSAL','TimeProposal '+S.np,true,'for '+b.name+': '+when(SL(slotId)));S.sel=b.id;
+ S.sheet={k:'ok',msg:people[by].name+' proposed '+when(SL(slotId))+'. The other side accepts or rejects it.'};render()}
 const ic={disc:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',less:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',req:'<path d="M4 6h16v10H8l-4 4z"/>',sched:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/>',offer:'<path d="M5 4h14v16l-7-4-7 4z"/>'};
 const tabs={learn:[['disc','Discover'],['less','Lessons'],['me','Profile']],teach:[['req','Requests'],['sched','Schedule'],['offer','My offering']]};
 const av=(p,sz)=>`<div class="av" style="background:${people[p].col}${sz?';width:'+sz+'px;height:'+sz+'px;border-radius:'+(sz/3)+'px;font-size:'+Math.round(sz/3)+'px':''}">${people[p].ini}</div>`;
@@ -228,32 +270,39 @@ function lessonCard(b){
  const sl=SL(b.slot),o=O(sl.o),tut=o.t,teach=S.mode==='teach',other=teach?b.student:tut;
  const step=b.state==='requested'?1:b.state==='accepted'?2:3;
  const btn=(k,l,p)=>`<button class="sm${p?' p':''}" data-a="${k}" data-b="${b.id}">${l}</button>`;
- let acts='',demo='';
+ const op=openProp(b);
+ let acts='',demo='',demoWho='',prop='';
+ if(op){const mineProp=(teach&&b.prop.by===ME)||(!teach&&b.prop.by===ME);
+  prop=`<div class="prop"><b>${mineProp?'You':people[b.prop.by].name} proposed ${when(SL(b.prop.slot))}</b>${mineProp?'<span>Waiting for '+people[teach?b.student:tut].name+'</span>':'<div class="row">'+btn('acceptprop','Accept new time',1)+btn('rejectprop','Keep old time')+'</div>'}</div>`;
+  if(mineProp){demoWho=teach?people[b.student].name:people[tut].name;demo=btn('acceptprop','Accept new time')+btn('rejectprop','Reject')}}
  if(b.state!=='ended'){
   if(!teach){
-   acts=(b.pay?'':btn('pay','Pay €'+o.rate,1))+(b.fb?'':btn('feedback','Give feedback'))+(closed.includes(b.state)?'':btn('cancel','Cancel'))+(b.fb==='active'?btn('endfb','Remove feedback'):'')+btn('end','Archive');
-   if(b.state==='requested')demo=btn('accept','Accept')+btn('decline','Decline');
-   else if(b.state==='accepted')demo=btn('complete','Mark completed')+btn('noshow','No-show');
-   else if(b.pay==='active'&&closed.includes(b.state))demo=btn('endpay','Close payment');
-  }else acts=(b.state==='requested'?btn('accept','Accept',1)+btn('decline','Decline'):b.state==='accepted'?btn('complete','Mark completed',1)+btn('noshow','No-show')+btn('cancel','Cancel'):'')+(b.pay==='active'&&closed.includes(b.state)?btn('endpay','Close payment'):'')+(closed.includes(b.state)?btn('end','Archive'):'')}
- return `<div class="lesson"><div class="top">${av(other,40)}<div><div class="tname">${people[other].name} · ${o.subject}</div><div class="tsub">${teach?'Student':'Tutor'} · ${when(sl)} · €${o.rate}</div></div><span class="state${b.state==='ended'?' c':''}">${b.state}</span></div>
+   acts=(b.pay?'':btn('pay','Pay €'+b.price,1))+(b.pay==='paid'?btn('refund','Request refund'):'')+(b.state==='accepted'&&!op?btn('resched','Reschedule'):'')+(b.fb?'':btn('feedback','Give feedback'))+(b.fb==='active'?btn('editfb','Edit feedback'):'')+(closed.includes(b.state)?'':btn('cancel','Cancel'))+(b.fb==='active'?btn('endfb','Remove feedback'):'')+btn('end','Archive');
+   if(!demo){demoWho=people[tut].name;
+    if(b.state==='requested'&&!op)demo=btn('accept','Accept')+btn('decline','Decline')+btn('propose','Propose another time');
+    else if(b.state==='accepted')demo=btn('complete','Mark completed')+btn('noshow','No-show');
+    else if(['paid','refunded'].includes(b.pay)&&closed.includes(b.state))demo=btn('endpay','Close payment')}
+  }else{
+   acts=(b.state==='requested'&&!op?btn('accept','Accept',1)+btn('decline','Decline')+btn('propose','Propose another time'):b.state==='accepted'?btn('complete','Mark completed',1)+btn('noshow','No-show')+(op?'':btn('resched','Reschedule'))+btn('cancel','Cancel'):'')+(['paid','refunded'].includes(b.pay)&&closed.includes(b.state)?btn('endpay','Close payment'):'')+(closed.includes(b.state)?btn('end','Archive'):'')}}
+ return `<div class="lesson"><div class="top">${av(other,40)}<div><div class="tname">${people[other].name} · ${o.subject}${b.isTrial?' <span class="bdg g">Trial</span>':''}</div><div class="tsub">${teach?'Student':'Tutor'} · ${when(sl)} · €${b.price}</div></div><span class="state${b.state==='ended'?' c':''}">${b.state}</span></div>
  <div class="track"><i class="on"></i><i class="${step>1?'on':''}"></i><i class="${step>2?'on':''}"></i></div><div class="tl"><span>Requested</span><span>Accepted</span><span>Done</span></div>
  ${teach&&b.note?`<div class="code" style="font-family:inherit;font-weight:600">Support asked: ${esc(b.note)}</div>`:''}
- <div class="badges"><span class="bdg${b.pay==='active'?' g':''}">Payment ${b.pay||'none'}</span><span class="bdg${b.fb==='active'?' g':''}">Feedback ${b.fb||'none'}</span></div>
- <div class="row">${acts}</div>${demo?`<div class="demo"><span>${people[tut].name}’s side, simulated for the demo</span><div class="row">${demo}</div></div>`:''}</div>`}
+ ${prop}
+ <div class="badges"><span class="bdg${b.pay==='paid'?' g':''}">Payment ${b.pay||'none'}</span><span class="bdg${b.fb==='active'?' g':''}">Feedback ${b.fb||'none'}</span></div>
+ <div class="row">${acts}</div>${demo?`<div class="demo"><span>${demoWho}’s side, simulated for the demo</span><div class="row">${demo}</div></div>`:''}</div>`}
 function view(){
  const top=S.stack[S.stack.length-1];
  if(top&&top.v==='prof'){const o=O(top.o),t=people[o.t];return{title:'',back:true,html:`<div class="trow" style="margin-top:4px">${av(o.t,64)}<div><div class="tname" style="font-size:20px">${t.full}</div><div class="tsub">${o.title}</div></div></div>${thumb(o)}
- <div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">Sample approved</span></div>
- <div class="sec">How I support you</div><div class="hl">${o.support.map(s=>`<div><b>${s}</b>offered in every lesson</div>`).join('')}<div><b>€${o.rate}</b>per 60-min lesson</div></div>
+ <div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}${o.trial?'<span class="bdg g">50% trial</span>':''}<span class="bdg">Sample approved</span></div>
+ <div class="sec">How I support you</div><div class="hl">${o.support.map(s=>`<div><b>${s}</b>offered in every lesson</div>`).join('')}<div><b>€${o.rate}</b>per 60-min lesson${o.trial?' · trial €'+o.rate/2:''}</div></div>
  <div class="sec">About</div><div class="para">${t.bio}</div>
- <div class="sticky"><button class="cta" data-book="${o.id}">Book a lesson · €${o.rate}</button></div>`}}
+ <div class="sticky"><button class="cta" data-book="${o.id}">${o.trial?'Book a lesson or trial':'Book a lesson · €'+o.rate}</button></div>`}}
  const myB=S.bookings.filter(b=>b.student===ME),teachB=S.bookings.filter(mine);
  if(S.mode==='learn'){
-  if(S.tab==='disc'){const all=offerings.filter(o=>o.t!==ME),fl=S.filter==='All'?all:all.filter(o=>o.subject===S.filter);
+  if(S.tab==='disc'){const all=offerings.filter(o=>o.t!==ME),fl=S.filter==='All'?all:S.filter==='Trial'?all.filter(o=>o.trial):all.filter(o=>o.subject===S.filter);
    return{title:'Find a tutor',html:`<div class="goal"><div class="ring"></div><div><small>Your learning goal</small><b>${goal.subject}: ${goal.text}</b><small>Budget €${goal.budget}/h · extra time · written summary</small></div></div>
-   <div class="chips">${['All','Statistics','Algebra'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.filter===f}">${f}</button>`).join('')}<button class="chip">Captions</button><button class="chip">Lived experience</button></div>
-   ${fl.map(o=>`<button class="tcard" data-o="${o.id}"><div class="trow">${av(o.t)}<div><div class="tname">${people[o.t].name}</div><div class="tsub">${o.title}</div></div><div class="price">€${o.rate}<small>60 min</small></div></div><div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}<span class="bdg">▶ Sample ${o.dur} · CC</span></div></button>`).join('')}`}}
+   <div class="chips">${['All','Statistics','Algebra','Trial'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.filter===f}">${f==='Trial'?'Offers a trial':f}</button>`).join('')}<button class="chip">Captions</button></div>
+   ${fl.map(o=>`<button class="tcard" data-o="${o.id}"><div class="trow">${av(o.t)}<div><div class="tname">${people[o.t].name}</div><div class="tsub">${o.title}</div></div><div class="price">€${o.rate}<small>60 min</small></div></div><div class="badges"><span class="bdg s">${o.subject}</span>${o.lived?'<span class="bdg g">Lived experience</span>':''}${o.trial?'<span class="bdg g">Trial €'+o.rate/2+'</span>':''}<span class="bdg">▶ Sample ${o.dur} · CC</span></div></button>`).join('')}`}}
   if(S.tab==='less')return{title:'My lessons',html:myB.length?myB.slice().reverse().map(lessonCard).join(''):'<div class="empty"><b>No lessons yet</b>Find a tutor and book a slot.</div>'};
   return{title:'Profile',html:`<div class="trow" style="margin:6px 0 14px">${av(ME,64)}<div><div class="tname" style="font-size:20px">Wang</div><div class="tsub">Bachelor student · KU Leuven</div></div></div>
   <div class="sec">Learning</div><div class="para"><b>${goal.subject}</b><br>${goal.text}<br><span class="tsub">Budget €${goal.budget} per hour</span></div>
@@ -261,23 +310,29 @@ function view(){
   <div class="sec">Teaching</div><div class="para"><b>Algebra</b> · €25 per hour · sample approved<br><span class="tsub">${teachB.filter(b=>b.state==='requested').length} open request(s)</span><div style="height:8px"></div><button class="sm p" data-mode="teach">Switch to teaching</button></div>`}}
  if(S.tab==='req'){const L=teachB.filter(b=>b.state==='requested');return{title:'Requests',html:L.length?L.map(lessonCard).join(''):'<div class="empty"><b>No open requests</b>New requests for your Algebra lessons appear here.</div>'}}
  if(S.tab==='sched'){const L=teachB.filter(b=>b.state!=='requested');return{title:'Teaching schedule',html:L.length?L.map(lessonCard).join(''):'<div class="empty"><b>Nothing scheduled</b>Lessons you accept appear here.</div>'}}
- const o=O('o4');return{title:'My offering',html:`<div class="lesson"><div class="top">${av(ME,40)}<div><div class="tname">${o.subject}</div><div class="tsub">€${o.rate}/h · ${slots.filter(s=>s.o===o.id).length} open slots</div></div><span class="state c">sample approved</span></div><div class="badges">${o.support.map(s=>`<span class="bdg s">${s}</span>`).join('')}<span class="bdg g">Lived experience</span></div><div class="code">sampleVideoURL: youtu.be/algebra-sample · captionsURL set · videoApproved: true</div></div><div class="note" style="padding:0 4px">Your own offerings never show up in your Discover feed.</div>`}}
-let pick={day:null,slot:null};
+ const o=O('o4');return{title:'My offering',html:`<div class="lesson"><div class="top">${av(ME,40)}<div><div class="tname">${o.subject}</div><div class="tsub">€${o.rate}/h · ${slots.filter(s=>s.o===o.id).length} open slots</div></div><span class="state c">sample approved</span></div><div class="badges">${o.support.map(s=>`<span class="bdg s">${s}</span>`).join('')}<span class="bdg g">Lived experience</span></div><div class="code">sampleVideoURL: youtu.be/algebra-sample · captionsURL set · videoApproved: true · offersTrialDiscount: false</div></div><div class="note" style="padding:0 4px">Your own offerings never show up in your Discover feed.</div>`}}
+let pick={day:null,slot:null,trial:false};
 function sheet(){
  const sh=$('sheet'),on=!!S.sheet;$('scrim').classList.toggle('on',on);sh.classList.toggle('on',on);if(!on)return;
  const k=S.sheet.k;
  if(k==='book'){const o=O(S.sheet.o),ds=days.filter(d=>slots.some(s=>s.o===o.id&&s.d===d.k));if(!pick.day||!ds.some(d=>d.k===pick.day))pick.day=ds[0].k;
-  const ss=slots.filter(s=>s.o===o.id&&s.d===pick.day);
-  sh.innerHTML=`<div class="grab"></div><h3>Book ${people[o.t].name} · ${o.subject}</h3><div class="tsub">60-minute lesson · €${o.rate}</div>
+  const ss=slots.filter(s=>s.o===o.id&&s.d===pick.day),price=pick.trial?o.rate/2:o.rate;
+  sh.innerHTML=`<div class="grab"></div><h3>Book ${people[o.t].name} · ${o.subject}</h3><div class="tsub">60-minute lesson</div>
+  ${o.trial?`<div class="seg"><button data-trial="0" aria-pressed="${!pick.trial}">Regular · €${o.rate}</button><button data-trial="1" aria-pressed="${pick.trial}">Trial · €${o.rate/2} (50%)</button></div>`:''}
   <div class="days">${ds.map(d=>`<button class="day" data-day="${d.k}" aria-pressed="${pick.day===d.k}"><small>${d.w}</small><b>${d.n}</b></button>`).join('')}</div>
-  <div class="times">${['09:00','10:00','11:00','13:00','14:00','16:00'].map(h=>{const s=ss.find(x=>x.h===h);return `<button class="time" ${s?`data-sl="${s.id}"`:'disabled'} aria-pressed="${s&&pick.slot===s.id}">${h}</button>`}).join('')}</div>
+  <div class="times">${['09:00','10:00','11:00','13:00','14:00','16:00'].map(h=>{const s=ss.find(x=>x.h===h);return `<button class="time" ${s&&!taken(s.id)?`data-sl="${s.id}"`:'disabled'} aria-pressed="${s&&pick.slot===s.id}">${h}${s&&s.trial&&pick.trial?' ·T':''}</button>`}).join('')}</div>
+  ${pick.trial?'<div class="tsub" style="margin:-4px 0 8px">·T = open for trials. One trial per tutor.</div>':''}
   <label for="note" class="tsub" style="font-weight:700">What support do you need?</label><textarea id="note" rows="2">Extra time, written summary after the lesson</textarea>
-  <div class="sum"><div><span>Payment</span><b>after ${people[o.t].name} accepts</b></div><div><span>Total</span><b>€${o.rate}</b></div></div>
-  <button class="cta" id="doreq" ${pick.slot?'':'disabled style="opacity:.5"'}>Request lesson</button>`;return}
+  <div class="sum"><div><span>Payment</span><b>after ${people[o.t].name} accepts</b></div><div><span>Total</span><b>€${price}</b></div></div>
+  <button class="cta" id="doreq" ${pick.slot?'':'disabled style="opacity:.5"'}>${pick.trial?'Request trial':'Request lesson'}</button>`;return}
+ if(k==='move'){const b=B(S.sheet.b),o=O(SL(b.slot).o),ss=slots.filter(s=>s.o===o.id&&s.id!==b.slot&&!taken(s.id));
+  sh.innerHTML=`<div class="grab"></div><h3>${S.sheet.label}</h3><div class="tsub">${b.name} · now ${when(SL(b.slot))}. Same tutor offering, so the price stays €${b.price}.</div>
+  <div class="slotlist">${ss.length?ss.map(s=>`<button class="time" data-mv="${s.id}">${when(s)}</button>`).join(''):'<div class="empty">No other free slots.</div>'}</div>
+  <div class="tsub">Business rule: at least 30 minutes before the lesson starts.</div>`;return}
  if(k==='refuse'){sh.innerHTML=`<div class="grab"></div><div class="alert bad"><i>!</i><div><h3>Not allowed</h3><div class="tsub">${esc(S.sheet.why)}</div></div></div><div class="code">${S.sheet.ev} refused by the MERODE prototype rules</div><div style="height:12px"></div><button class="cta dark" data-close>OK</button>`;return}
  if(k==='ok'){sh.innerHTML=`<div class="grab"></div><div class="alert good"><i>✓</i><div><h3>Done</h3><div class="tsub">${esc(S.sheet.msg)}</div></div></div><button class="cta" data-close>Continue</button>`;return}
- if(k==='pay'){const b=B(S.sheet.b),o=O(SL(b.slot).o);sh.innerHTML=`<div class="grab"></div><h3>Checkout</h3><div class="tsub">${people[o.t].name} · ${o.subject} · ${when(SL(b.slot))}</div><div class="sum"><div><span>60-min lesson</span><b>€${o.rate}.00</b></div><div><span>Service fee</span><b>€0.00</b></div><div><span>Total</span><b>€${o.rate}.00</b></div></div><div class="tsub" style="margin-bottom:10px">Card ending 4242 · sample</div><button class="cta dark" data-paynow="${b.id}">Pay €${o.rate}</button>`;return}
- if(k==='fb'){const b=B(S.sheet.b);sh.innerHTML=`<div class="grab"></div><h3>How was the lesson?</h3><div class="tsub">Rated separately, so other students see which support worked.</div>${['Clarity','Pace','Support given'].map((c,i)=>`<div class="stars">${c}<span>${[1,2,3,4,5].map(n=>`<button data-star="${i}:${n}" class="${(S.sheet.r[i]||0)>=n?'on':''}" aria-label="${c} ${n}">★</button>`).join('')}</span></div>`).join('')}<textarea rows="2">The written summary helped a lot.</textarea><div style="height:10px"></div><button class="cta" data-fbnow="${b.id}">Send feedback</button>`}}
+ if(k==='pay'){const b=B(S.sheet.b),o=O(SL(b.slot).o);sh.innerHTML=`<div class="grab"></div><h3>Checkout</h3><div class="tsub">${people[o.t].name} · ${o.subject} · ${when(SL(b.slot))}</div><div class="sum"><div><span>60-min ${b.isTrial?'trial':'lesson'}</span><b>€${b.price}.00</b></div>${b.isTrial?`<div><span>Trial discount, funded by ${people[o.t].name}</span><b>−€${b.price}.00 of €${o.rate}</b></div>`:''}<div><span>Total</span><b>€${b.price}.00</b></div></div><div class="tsub" style="margin-bottom:10px">Card ending 4242 · sample</div><button class="cta dark" data-paynow="${b.id}">Pay €${b.price}</button>`;return}
+ if(k==='fb'){const b=B(S.sheet.b),ed=S.sheet.edit;sh.innerHTML=`<div class="grab"></div><h3>${ed?'Edit your feedback':'How was the lesson?'}</h3><div class="tsub">Rated separately, so other students see which support worked.</div>${(b.isTrial?['Clarity','Pace','Support given','Fit after the trial']:['Clarity','Pace','Support given']).map((c,i)=>`<div class="stars">${c}<span>${[1,2,3,4,5].map(n=>`<button data-star="${i}:${n}" class="${(S.sheet.r[i]||0)>=n?'on':''}" aria-label="${c} ${n}">★</button>`).join('')}</span></div>`).join('')}<textarea rows="2">The written summary helped a lot.</textarea><div style="height:10px"></div><button class="cta" data-${ed?'fbedit':'fbnow'}="${b.id}">${ed?'Save changes':'Send feedback'}</button>`}}
 function render(){
  const v=view();
  $('bar').innerHTML=(v.back?'<button class="back" data-backbtn aria-label="Back">‹</button>':'')+`<h2>${v.title}</h2><div class="role" role="group" aria-label="Mode"><button data-mode="learn" aria-pressed="${S.mode==='learn'}">Learn</button><button data-mode="teach" aria-pressed="${S.mode==='teach'}">Teach</button></div>`;
@@ -287,12 +342,13 @@ function render(){
  sheet();fsm();
  if(!$('steps'))return save();
  $('steps').innerHTML=scen.map(([k,t],i)=>`<li class="${S.done[k]?'done':''}"><i>${S.done[k]?'✓':i+1}</i><span>${t}</span></li>`).join('');
- const nx=scen.find(([k])=>!S.done[k]);const tips={wrong:'In Learn mode, open Tom’s Algebra offering and request any slot.',right:'Now book Tom’s Statistics offering.',early:'In Lessons, tap Pay before Tom has answered.',paid:'Accept on Tom’s side (simulated), then pay as Wang.',fb:'Mark it completed on Tom’s side, then give feedback.',teach:'Switch to Teach: Lucas requested Wang’s Algebra lesson. Accept it.'};
+ const nx=scen.find(([k])=>!S.done[k]);const tips={wrong:'In Learn mode, open Tom’s Algebra offering and request any slot.',right:'Now book Tom’s Statistics offering as a regular lesson.',early:'In Lessons, tap Pay before Tom has answered.',paid:'Accept on Tom’s side (simulated), then pay as Wang.',fb:'Mark it completed on Tom’s side, then give feedback.',teach:'Switch to Teach: Lucas requested Wang’s Algebra lesson. Accept it.',
+  trial:'Back in Learn mode, open Tom’s Statistics offering, choose Trial and request Mon 15 Dec 16:00.',trial2:'Try a second trial with Tom: Statistics, Trial, Fri 12 Dec 14:00. It is refused.',refund:'Accept and pay the trial, tap Request refund (refused), then Cancel and request the refund again.',resched:'On your paid regular lesson tap Reschedule, pick Fri 12 Dec 10:00, and accept it on Tom’s side.'};
  $('next').innerHTML=nx?`<b>Next step</b><span>${tips[nx[0]]}</span>`:'<b>All scenarios done</b><span>Reset to run the demo again.</span>';
  $('log').innerHTML=S.log.length?S.log.map(r=>`<tr><td class="t">${r.t}</td><td><code>${r.ev}</code></td><td class="o">${esc(r.obj)}</td><td>${r.ok?'<span class="okc">accepted</span>'+(r.why?' '+esc(r.why):''):'<span class="badc">refused</span> '+esc(r.why)}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No events yet.</td></tr>';
  save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const KEY=document.body.classList.contains('solo')?'tutordemo_app3':'tutordemo3';
+const KEY=document.body.classList.contains('solo')?'tutordemo_app6':'tutordemo6';
 const P={initial:[24,40],requested:[120,120],accepted:[290,58],declined:[290,205],completed:[460,30],noShow:[460,120],cancelled:[460,205],ended:[600,120]};
 const EDG=[['initial','requested',''],['requested','accepted','accept'],['requested','declined','decline'],['requested','cancelled','cancel'],['accepted','completed','complete'],['accepted','noShow','noShow'],['accepted','cancelled','cancel'],['completed','ended',''],['noShow','ended',''],['cancelled','ended',''],['declined','ended','']];
 function fsm(){
@@ -304,31 +360,36 @@ function fsm(){
  const node=k=>{const[x,y]=P[k];if(k==='initial')return `<circle cx="${x}" cy="${y}" r="9" fill="var(--ink)"/>`;
   if(k==='ended')return `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="var(--ink)" stroke-width="2"/><circle class="st" cx="${x}" cy="${y}" r="11" fill="${cur==='ended'?'var(--amber)':'var(--ink)'}"/><text class="lab" x="${x}" y="${y+36}" text-anchor="middle">ended</text>`;
   const on=cur===k;return `<rect class="st" x="${x-52}" y="${y-17}" width="104" height="34" rx="17" fill="${on?'var(--amber)':'var(--card)'}" stroke="${on?'var(--amber)':'var(--blue)'}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="${on?'fill:#3a2c00':''}">${k}</text>`};
- const [lx,ly]=P.accepted;
- $('fsm').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`+EDG.map(edge).join('')+`<path d="M${lx-12} ${ly+17} q12 26 24 0" fill="none" stroke="${b&&b.pay?'var(--ok)':'var(--muted)'}" stroke-width="1.6" marker-end="url(#ar)"/><text class="lab" x="${lx}" y="${ly+52}" text-anchor="middle">crPAYMENT</text><text class="lab" x="600" y="88" text-anchor="middle">endBOOKING</text><text class="lab" x="40" y="36">crBOOKING</text>`+Object.keys(P).map(node).join('');
- $('bkname').textContent=b?b.name+' · '+people[b.student].name+' with '+people[tutorOf(b)].name+(b.pay?' · payment '+b.pay:'')+(b.fb?' · feedback '+b.fb:''):'pick a booking';
+ const [lx,ly]=P.accepted,[cx,cy]=P.cancelled;
+ $('fsm').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`+EDG.map(edge).join('')+`<path d="M${lx-12} ${ly+17} q12 26 24 0" fill="none" stroke="${b&&b.pay?'var(--ok)':'var(--muted)'}" stroke-width="1.6" marker-end="url(#ar)"/><text class="lab" x="${lx}" y="${ly+52}" text-anchor="middle">crPAYMENT · TIMEPROPOSAL</text><path d="M${cx-12} ${cy+17} q12 26 24 0" fill="none" stroke="${b&&b.pay==='refunded'?'var(--ok)':'var(--muted)'}" stroke-width="1.6" marker-end="url(#ar)"/><text class="lab" x="${cx}" y="${cy+50}" text-anchor="middle">refundPAYMENT (v6)</text><text class="lab" x="600" y="88" text-anchor="middle">endBOOKING</text><text class="lab" x="40" y="36">crBOOKING</text>`+Object.keys(P).map(node).join('');
+ $('bkname').textContent=b?b.name+' · '+people[b.student].name+' with '+people[tutorOf(b)].name+(b.isTrial?' · trial €'+b.price:'')+' · payment '+(b.pay||'none')+(b.fb?' · feedback '+b.fb:'')+(b.prop?' · proposal '+b.prop.state:''):'pick a booking';
  $('picks').innerHTML=S.bookings.map(x=>`<button class="sm${x.id===S.sel?' p':''}" data-pick="${x.id}">${esc(x.name)} (${people[x.student].name}→${people[tutorOf(x)].name}): ${x.state}</button>`).join('')}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-close],#scrim');if(!t)return;const d=t.dataset;
  if(t.id==='scrim'||d.close!==undefined){S.sheet=null;render();return}
  if(d.mode){S.mode=d.mode;S.tab=S.mode==='teach'?'req':(S.bookings.some(b=>b.student===ME)?'less':'disc');S.stack=[];anim=true;render();return}
- if(t.id==='reset'){S=fresh();pick={day:null,slot:null};render();return}
+ if(t.id==='reset'){S=fresh();pick={day:null,slot:null,trial:false};render();return}
  if(d.tab){S.tab=d.tab;S.stack=[];anim=true;render();return}
  if(d.backbtn!==undefined){S.stack.pop();anim=true;render();return}
  if(d.f){S.filter=d.f;render();return}
  if(d.o){S.stack.push({v:'prof',o:d.o});anim=true;render();$('view').scrollTop=0;return}
- if(d.book){pick={day:null,slot:null};S.sheet={k:'book',o:d.book};render();return}
+ if(d.book){pick={day:null,slot:null,trial:false};S.sheet={k:'book',o:d.book};render();return}
+ if(d.trial){pick.trial=d.trial==='1';pick.slot=null;sheet();return}
  if(d.day){pick.day=d.day;pick.slot=null;sheet();return}
  if(d.sl){pick.slot=d.sl;sheet();return}
- if(t.id==='doreq'&&pick.slot){const n=$('note').value;S.sheet=null;request(pick.slot,n);return}
+ if(t.id==='doreq'&&pick.slot){const n=$('note').value;S.sheet=null;request(pick.slot,n,pick.trial);return}
+ if(d.mv){const b=B(S.sheet.b);S.sheet=null;propose(b,d.mv);return}
  if(d.pick){S.sel=d.pick;render();return}
  if(d.a){const b=B(d.b);S.sel=b.id;
   if(d.a==='pay'&&b.state==='accepted'&&!b.pay){S.sheet={k:'pay',b:b.id};render();return}
-  if(d.a==='feedback'&&b.state==='completed'&&!b.fb){S.sheet={k:'fb',b:b.id,r:[5,4,5]};render();return}
+  if(d.a==='feedback'&&b.state==='completed'&&!b.fb){S.sheet={k:'fb',b:b.id,r:[5,4,5,4]};render();return}
+  if(d.a==='editfb'&&b.state==='completed'&&b.fb==='active'){S.sheet={k:'fb',b:b.id,r:[5,5,5,4],edit:true};render();return}
+  if(d.a==='resched'||d.a==='propose'){if(!live.includes(b.state)||openProp(b)){propose(b,b.slot);return}S.sheet={k:'move',b:b.id,label:d.a==='resched'?'Reschedule':'Propose another time'};render();return}
   A[d.a](b);return}
  if(d.paynow){A.pay(B(d.paynow));return}
  if(d.star){const[i,n]=d.star.split(':').map(Number);S.sheet.r[i]=n;sheet();return}
- if(d.fbnow){A.feedback(B(d.fbnow));return}});
+ if(d.fbnow){A.feedback(B(d.fbnow));return}
+ if(d.fbedit){A.editfb(B(d.fbedit));return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
 try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.bookings&&sv.mode){S=sv;S.sheet=null}}catch(e){}
 render();
